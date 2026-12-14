@@ -84,7 +84,7 @@ export function ThreadDetailsUsage({
       showHeading={false}
       data-thread-details-compact-rows
     >
-      <div className="grid grid-cols-[auto_minmax(3rem,1fr)_auto] gap-x-3 text-xs">
+      <div className="grid grid-cols-2 gap-px bg-border/65">
         {resolved?.kind === "pool" ? (
           resolved.windows.map((window) => <PoolRow key={window.id} window={window} now={now} />)
         ) : resolved?.limits.needsUsageAccess && providerInstanceId !== null ? (
@@ -150,11 +150,11 @@ function UsageAccessRow({
   if (provider === undefined) return null;
   return (
     <>
-      <div className="col-span-3 grid h-6 grid-cols-subgrid items-center px-2.5">
-        <span className="text-muted-foreground">
+      <div className="col-span-2 flex items-center justify-between bg-card px-3.5 py-2.5 text-xs">
+        <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
           {gt({ context: "usage limits row label" })`Limits`}
         </span>
-        <span className="col-span-2 text-end">
+        <span className="text-end">
           {canAnswer ? (
             <Button size="micro" variant="outline" onClick={() => setOpen(true)}>
               {gt({ context: "allow reading an agent's usage limits" })`Set up`}
@@ -205,17 +205,18 @@ export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowS
       showHeading={false}
       data-thread-details-compact-rows
     >
-      <div className="grid grid-cols-[auto_minmax(3rem,1fr)_auto] gap-x-3 text-xs">
+      <div className="grid grid-cols-2 gap-px bg-border/65">
         <UsageRow
           label={gt({ context: "context window row label" })`Context`}
           fill={used}
           tone={used === null ? null : used >= 90 ? "error" : used >= 80 ? "warning" : null}
           tick={tick}
           muted
-          value={
+          value={used !== null ? `${used}%` : usedTokens}
+          detail={
             maxTokens !== null
               ? `${usedTokens} / ${formatContextWindowTokens(maxTokens, locale)}`
-              : usedTokens
+              : null
           }
           ariaValue={used !== null ? gt`${{ used }}% used` : gt`${{ usedTokens }} tokens used`}
           tooltip={
@@ -374,13 +375,14 @@ function PoolRow({ window, now }: { readonly window: LimitPoolWindow; readonly n
   );
 }
 
-/** One label, hairline, and value row; the whole row opens the details tooltip. With `opensUsage` it links to the usage page. */
+/** One instrument stat cell with display numeral, hairline progress bar, and small-caps label. With `opensUsage` it links to the usage page. */
 export function UsageRow({
   label,
   fill,
   tone,
   tick = null,
   value,
+  detail = null,
   ariaValue = value,
   description = [],
   tooltip,
@@ -394,6 +396,8 @@ export function UsageRow({
   /** A marker on the bar, from 0 to 100. */
   readonly tick?: number | null;
   readonly value: string;
+  /** Optional secondary telemetry detail (e.g. token count or byte ratio). */
+  readonly detail?: string | null;
   readonly ariaValue?: string;
   /** Tooltip details a screen reader announces after the row's name. */
   readonly description?: readonly string[];
@@ -407,9 +411,9 @@ export function UsageRow({
     "aria-label": gt`${{ label }}: ${{ value: ariaValue }}`,
     "aria-describedby": description.length > 0 ? descriptionId : undefined,
     className: cn(
-      "col-span-3 grid h-6 grid-cols-subgrid items-center rounded-lg px-2.5 outline-none hover:bg-black/[0.035] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-black/[0.035] dark:hover:bg-white/[0.08] dark:data-popup-open:bg-white/[0.08]",
+      "group relative flex min-w-0 flex-col justify-between bg-card px-3.5 py-3 text-left outline-none last:odd:col-span-2 transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-foreground/[0.03] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-foreground/[0.03] motion-reduce:transition-none",
       opensUsage
-        ? "group cursor-pointer active:bg-black/[0.06] dark:active:bg-white/[0.12]"
+        ? "cursor-pointer active:scale-[0.98] motion-reduce:active:scale-100"
         : "cursor-default",
     ),
   };
@@ -420,51 +424,58 @@ export function UsageRow({
           opensUsage ? <Link to="/usage" {...rowProps} /> : <div tabIndex={0} {...rowProps} />
         }
       >
-        <span className="max-w-28 truncate text-muted-foreground group-hover:text-foreground">
-          {label}
-        </span>
+        <div className="flex min-w-0 items-baseline justify-between gap-2">
+          <span
+            className={cn(
+              "truncate tabular-nums",
+              fill === null
+                ? "text-sm font-medium text-muted-foreground"
+                : "text-[30px] leading-none font-light tracking-[-0.03em]",
+              tone === "error"
+                ? "text-error-foreground"
+                : tone === "warning"
+                  ? "text-warning-foreground"
+                  : fill === null
+                    ? "text-muted-foreground"
+                    : "text-foreground",
+            )}
+          >
+            {value}
+          </span>
+          {detail ? (
+            <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted-foreground/80">
+              {detail}
+            </span>
+          ) : null}
+        </div>
         {fill !== null ? (
-          <span className="relative h-[3px] rounded-full bg-muted-foreground/30 dark:bg-muted-foreground/20 forced-colors:outline">
+          <span className="relative mt-2.5 block h-[2px] w-full bg-foreground/12 forced-colors:outline">
             {fill > 0 ? (
               <span
                 className={cn(
-                  "absolute inset-y-0 left-0 rounded-full",
-                  "forced-colors:bg-[Highlight]",
+                  "absolute inset-y-0 left-0 transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none forced-colors:bg-[Highlight]",
                   tone === "error"
                     ? "bg-error"
                     : tone === "warning"
                       ? "bg-warning"
                       : muted
-                        ? "bg-muted-foreground"
-                        : "bg-foreground/80",
+                        ? "bg-muted-foreground/85"
+                        : "bg-foreground/85",
                 )}
-                style={{ width: `max(${fill}%, 6px)` }}
+                style={{ width: `max(${fill}%, 4px)` }}
               />
             ) : null}
             {tick !== null ? (
               <span
                 aria-hidden
-                className="absolute -top-[3px] h-[9px] w-px -translate-x-1/2 bg-foreground/75"
+                className="absolute -top-[2px] h-[6px] w-px -translate-x-1/2 bg-foreground/75"
                 style={{ left: `clamp(0.5px, ${tick}%, calc(100% - 0.5px))` }}
               />
             ) : null}
           </span>
         ) : null}
-        <span
-          className={cn(
-            // Text-only rows span the bar column so they never widen the shared value column.
-            "text-end font-medium whitespace-nowrap tabular-nums",
-            fill === null && "col-span-2",
-            tone === "error"
-              ? "text-error-foreground"
-              : tone === "warning"
-                ? "text-warning-foreground"
-                : fill === null
-                  ? "text-muted-foreground"
-                  : "text-foreground/80",
-          )}
-        >
-          {value}
+        <span className="mt-1.5 block truncate text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground transition-[color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:text-foreground motion-reduce:transition-none">
+          {label}
         </span>
         {description.length > 0 ? (
           <span id={descriptionId} hidden>
@@ -472,7 +483,7 @@ export function UsageRow({
           </span>
         ) : null}
       </TooltipTrigger>
-      {/* Rows sit 8px inside the card; clear its edge instead of overlapping it. */}
+      {/* Rows sit inside the card; clear its edge instead of overlapping it. */}
       <TooltipPopup side="left" sideOffset={16}>
         <div className="flex flex-col gap-0.5">
           {tooltip}

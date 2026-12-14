@@ -990,20 +990,41 @@ export function BranchToolbarBranchSelector({
             // NVDA browse mode re-reads a combobox when its attributes change, not when its text does.
             aria-label={gt`Branch: ${{ branch: triggerLabel }}`}
           >
-            <GitBranchIcon
-              className={cn(
-                "size-3 shrink-0",
-                displayMode === "panel" && THREAD_DETAILS_PANEL_ICON_CLASS,
-              )}
-            />
-            <ComposerContextLabel displayMode={displayMode}>
-              <MiddleTruncate
-                value={triggerLabel}
-                variant="cap-aligned"
-                className="w-full"
-                aria-hidden
-              />
-            </ComposerContextLabel>
+            {displayMode === "panel" ? (
+              <>
+                <span className="shrink-0 text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
+                  {gt`Branch`}
+                </span>
+                <span className="ml-auto flex min-w-0 items-center justify-end gap-1.5">
+                  <GitBranchIcon
+                    className={cn("size-3 shrink-0", THREAD_DETAILS_PANEL_ICON_CLASS)}
+                  />
+                  <ComposerContextLabel
+                    displayMode={displayMode}
+                    className="flex-initial text-right font-mono text-xs font-medium text-foreground"
+                  >
+                    <MiddleTruncate
+                      value={triggerLabel}
+                      variant="cap-aligned"
+                      className="w-full"
+                      aria-hidden
+                    />
+                  </ComposerContextLabel>
+                </span>
+              </>
+            ) : (
+              <>
+                <GitBranchIcon className="size-3 shrink-0" />
+                <ComposerContextLabel displayMode={displayMode}>
+                  <MiddleTruncate
+                    value={triggerLabel}
+                    variant="cap-aligned"
+                    className="w-full"
+                    aria-hidden
+                  />
+                </ComposerContextLabel>
+              </>
+            )}
           </ComboboxTrigger>
         </span>
         {displayMode === "panel" ? (

@@ -191,7 +191,7 @@ export function ThreadDetailsMachineLoad({
       showHeading={false}
       data-thread-details-compact-rows
     >
-      <div className="grid grid-cols-[auto_minmax(1.5rem,1fr)_auto] gap-x-3 text-xs">
+      <div className="grid grid-cols-2 gap-px bg-border/65">
         <UsageRow
           label={gt({ context: "machine load row label" })`CPU`}
           fill={snapshot.cpuUtilization === null ? null : percentOf(snapshot.cpuUtilization)}
@@ -223,7 +223,13 @@ export function ThreadDetailsMachineLoad({
           }
           tone={toneOf(pressure?.memory)}
           muted
-          value={`${formatBytes(usedMemory)} / ${formatBytes(snapshot.totalMemoryBytes)}`}
+          value={
+            snapshot.totalMemoryBytes > 0
+              ? `${percentOf(usedMemory / snapshot.totalMemoryBytes)}%`
+              : `${formatBytes(usedMemory)}`
+          }
+          detail={`${formatBytes(usedMemory)} / ${formatBytes(snapshot.totalMemoryBytes)}`}
+          ariaValue={`${formatBytes(usedMemory)} / ${formatBytes(snapshot.totalMemoryBytes)}`}
           tooltip={
             <span className="text-foreground">
               {pressure?.memory === undefined || pressure.memory === "none"
@@ -238,7 +244,8 @@ export function ThreadDetailsMachineLoad({
             fill={storage.primary.usedPercent}
             tone={toneOf(pressure?.disk)}
             muted
-            value={`${formatBytes(storage.primary.usedBytes)} / ${formatBytes(storage.primary.totalBytes)}`}
+            value={`${storage.primary.usedPercent}%`}
+            detail={`${formatBytes(storage.primary.usedBytes)} / ${formatBytes(storage.primary.totalBytes)}`}
             ariaValue={gt`${{ used: formatBytes(storage.primary.usedBytes) }} of ${{ total: formatBytes(storage.primary.totalBytes) }} used, ${{ free: formatBytes(storage.primary.freeBytes) }} free`}
             tooltip={
               <DiskTooltip

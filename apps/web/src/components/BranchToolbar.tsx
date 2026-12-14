@@ -293,15 +293,30 @@ const RunContextSelector = memo(function RunContextSelector({
     </SharedTooltipTrigger>
   );
   const icon = showEnvironmentIndicator ? environmentIcon : workspaceIcon;
-  const triggerContent = (
+  const triggerContent = isPanel ? (
+    <>
+      <span className="shrink-0 text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
+        {showEnvironmentIndicator ? gt`Environment` : gt`Workspace`}
+      </span>
+      <span className="ml-auto flex min-w-0 items-center justify-end gap-1.5">
+        {icon}
+        <ComposerContextLabel
+          displayMode={displayMode}
+          className="flex-initial text-right font-mono text-xs font-medium text-foreground"
+        >
+          {autoEnvironmentLabel ??
+            (showEnvironmentIndicator ? (activeEnvironment?.label ?? gt`Run on`) : workspaceLabel)}
+        </ComposerContextLabel>
+        {showEnvironmentIndicator ? workspaceIcon : null}
+      </span>
+    </>
+  ) : (
     <>
       {icon}
       <ComposerContextLabel displayMode={displayMode}>
         {autoEnvironmentLabel ??
           (showEnvironmentIndicator ? (activeEnvironment?.label ?? gt`Run on`) : workspaceLabel)}
       </ComposerContextLabel>
-      {/* Trailing in the panel, so every row label starts on the same edge. */}
-      {isPanel && showEnvironmentIndicator ? workspaceIcon : null}
     </>
   );
 
