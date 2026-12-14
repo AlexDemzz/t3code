@@ -491,7 +491,20 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
             {/* One fixed height, so switching tabs never resizes the popup. Short windows shrink
                 it and keep the footer. */}
             <div className="flex h-80 min-h-0 max-sm:h-72">{picker}</div>
-            {props.footer}
+            <div
+              className="contents"
+              onKeyDown={(event) => {
+                if (event.key !== "ArrowLeft" || event.altKey || event.ctrlKey || event.metaKey)
+                  return;
+                // Menus portal out of the footer; their own keys stay theirs.
+                if (!event.currentTarget.contains(event.target as Node)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                searchInputRef.current?.focus();
+              }}
+            >
+              {props.footer}
+            </div>
           </div>
         ) : (
           picker

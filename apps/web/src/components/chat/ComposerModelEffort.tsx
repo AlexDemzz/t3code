@@ -411,7 +411,10 @@ function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelec
                         : event.key.length === 1 && event.key.trim() !== ""
                           ? nextIndexByLetter(event.key)
                           : null;
-              if (step === null || event.altKey || event.ctrlKey || event.metaKey) return;
+              // Below the lowest level, Left leaves for search as on the footer's other controls.
+              if (step === null || step < 0 || event.altKey || event.ctrlKey || event.metaKey) {
+                return;
+              }
               event.preventDefault();
               event.stopPropagation();
               pick(step);
