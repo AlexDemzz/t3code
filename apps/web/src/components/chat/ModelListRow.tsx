@@ -143,7 +143,7 @@ export const ModelListRow = memo(function ModelListRow(props: {
           <Kbd
             className={cn(
               props.plain &&
-                "hidden group-hover:inline-flex group-data-highlighted:inline-flex pointer-coarse:hidden",
+                "invisible group-hover:visible group-data-highlighted:visible pointer-coarse:hidden",
             )}
           >
             {props.jumpLabel}

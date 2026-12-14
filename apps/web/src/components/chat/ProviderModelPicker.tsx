@@ -191,7 +191,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
 
   /**
    * Focuses the selected reasoning level, else the first level. With `rows: "any"` it falls back
-   * to the column's first enabled option. False when nothing took focus.
+   * to the footer's first enabled control. False when nothing took focus.
    */
   const focusEffort = (rows: "levels" | "any") => {
     const column = popupRef.current?.querySelector("[data-model-picker-effort]");
@@ -226,7 +226,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
       setIsMenuOpen(false);
       return;
     }
-    // The column renders the new model's levels on commit.
+    // The footer renders the new model's effort on commit.
     window.requestAnimationFrame(() => focusEffort("levels"));
   };
 
@@ -487,7 +487,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
         touchBackdrop
       >
         {docked ? (
-          <div className="flex max-h-(--available-height) w-screen max-w-112 flex-col">
+          <div className="flex max-h-(--available-height) w-112 max-w-(--available-width) flex-col">
             {/* One fixed height, so switching tabs never resizes the popup. Short windows shrink
                 it and keep the footer. */}
             <div className="flex h-80 min-h-0 max-sm:h-72">{picker}</div>

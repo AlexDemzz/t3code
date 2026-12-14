@@ -21,6 +21,8 @@ import {
   MenuRadioItemIndicator,
   MenuTrigger,
 } from "../ui/menu";
+import { Button } from "../ui/button";
+import { Toggle } from "../ui/toggle";
 import type { ComposerControlSize } from "./ComposerControl";
 import { ComposerPermissionsSection, type RuntimeModeOption } from "./ComposerFooterControls";
 import { composerFloatingLayerProps, focusCheckedPermission } from "./composerEventScope";
@@ -102,7 +104,7 @@ export function describeComposerEffort(
     },
     resolve,
   );
-  // The same reasoning control the column lists, wherever the agent put it among its options.
+  // The same reasoning control the footer slides, wherever the agent put it among its options.
   const reasoning =
     columnControls(visibility.selectDescriptors, visibility.booleanDescriptors).effort
       ?.descriptor ?? null;
@@ -179,12 +181,6 @@ export function describeComposerEffort(
   };
 }
 
-const FOOTER_PILL =
-  "flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border/70 px-2.5 text-muted-foreground text-xs outline-none hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-checked:border-foreground/20 data-checked:bg-foreground/[0.09] data-checked:text-foreground data-popup-open:bg-foreground/[0.09] data-popup-open:text-foreground disabled:cursor-not-allowed disabled:opacity-64";
-
-// Providers name levels in full; the footer has room for a few letters beside the slider.
-const SHORT_LEVEL_LABELS: Record<string, string> = { medium: "Med", xhigh: "XHigh" };
-
 type TraitsSelection = ReturnType<typeof useTraitsSelection>;
 
 /** A pill that turns one option on and off, such as Fast or Ultracode. */
@@ -192,20 +188,21 @@ function FooterToggle(props: {
   descriptor: BooleanDescriptor;
   traits: TraitsSelection;
   icon?: ReactNode;
+  /** A boolean reasoning control takes focus after a model pick, as levels do. */
+  effortLevel?: boolean;
 }) {
-  const on = props.descriptor.currentValue === true;
   return (
-    <button
-      type="button"
-      aria-pressed={on}
-      data-checked={on || undefined}
+    <Toggle
+      variant="outline"
+      size="compact"
+      pressed={props.descriptor.currentValue === true}
+      onPressedChange={(next) => props.traits.changeBoolean(props.descriptor.id, next)}
       data-effort-row
-      className={FOOTER_PILL}
-      onClick={() => props.traits.changeBoolean(props.descriptor.id, !on)}
+      data-effort-level={props.effortLevel ? props.descriptor.label : undefined}
     >
       {props.icon}
       {props.descriptor.label}
-    </button>
+    </Toggle>
   );
 }
 
@@ -213,34 +210,67 @@ function FooterToggle(props: {
 function FooterOptionMenu(props: { descriptor: SelectDescriptor; traits: TraitsSelection }) {
   const gt = useGT();
   const { descriptor, traits } = props;
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
   const choices = selectableProviderOptionChoices(descriptor);
   const value = traits.selectValue(descriptor);
   const current = choices.find((choice) => choice.id === value)?.label ?? "";
+  const label = `${descriptor.label}: ${current}`;
   return (
-    // A modal menu would cover the picker, so the next click there would only close it.
-    <Menu modal={false}>
-      <MenuTrigger
+    <Menu
+      open={open}
+      // A modal menu would cover the picker, so the next click there would only close it.
+      modal={false}
+      onOpenChange={setOpen}
+      onOpenChangeComplete={(isOpen) => {
+        if (!isOpen) return;
+        popupRef.current
+          ?.querySelector<HTMLElement>('[role="menuitemradio"][aria-checked="true"]')
+          ?.focus({ preventScroll: true });
+      }}
+    >
+      <SharedTooltipTrigger
         render={
-          <button
-            type="button"
-            data-effort-row
-            aria-label={`${descriptor.label}: ${current}`}
-            className={FOOTER_PILL}
+          <MenuTrigger
+            render={
+              <Button
+                ref={triggerRef}
+                variant="outline"
+                size="compact"
+                data-effort-row
+                aria-label={label}
+              />
+            }
           />
         }
+        label={label}
+        side="top"
       >
         {current === "Fast" || current === "Ultrafast" ? (
           <FastBolt ultra={current === "Ultrafast"} />
         ) : null}
         <span className="max-w-28 truncate">{current}</span>
-        <ChevronUpIcon aria-hidden="true" className="size-3" />
-      </MenuTrigger>
+        <ChevronUpIcon aria-hidden="true" />
+      </SharedTooltipTrigger>
       <MenuPopup
+        ref={popupRef}
         side="top"
         align="end"
         className="max-w-72"
         data-model-picker-option-menu
         {...composerFloatingLayerProps}
+        onBlur={(event) => {
+          // Base UI skips focus-out dismissal when a shortcut moves focus programmatically.
+          const container = event.currentTarget.parentElement ?? event.currentTarget;
+          if (
+            event.relatedTarget instanceof Node &&
+            !container.contains(event.relatedTarget) &&
+            !triggerRef.current?.contains(event.relatedTarget)
+          ) {
+            setOpen(false);
+          }
+        }}
       >
         <MenuRadioGroup
           aria-label={descriptor.label}
@@ -275,20 +305,28 @@ function FooterOptionMenu(props: { descriptor: SelectDescriptor; traits: TraitsS
   );
 }
 
-/** Reasoning levels as stops on one track: click, drag or use the arrow keys. */
+/**
+ * Reasoning levels as stops on one track: click, drag or use the arrow keys. Steps snap without
+ * motion, since this control changes many times a day.
+ */
 function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelection }) {
   const gt = useGT();
   const { descriptor, traits } = props;
   const stopsRef = useRef<HTMLDivElement>(null);
   const choices = selectableProviderOptionChoices(descriptor);
   const value = traits.selectValue(descriptor);
-  const index = Math.max(
-    0,
-    choices.findIndex((choice) => choice.id === value),
-  );
-  const current = choices[index];
+  const found = choices.findIndex((choice) => choice.id === value);
   const last = choices.length - 1;
-  const ratio = last > 0 ? index / last : 0;
+  // An "Ultrathink:" prompt prefix selects a level above the listed ones.
+  const offList = found < 0;
+  const index = offList ? last + 1 : found;
+  const current = choices[found];
+  const currentLabel =
+    current?.label ??
+    descriptor.options.find((option) => option.id === value)?.label ??
+    traits.currentLabel(descriptor) ??
+    value;
+  const ratio = last > 0 ? Math.min(index, last) / last : 0;
   const pick = (next: number) => {
     const choice = choices[Math.min(last, Math.max(0, next))];
     if (choice && choice.id !== value) traits.changeSelect(descriptor, choice.id);
@@ -306,64 +344,81 @@ function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelec
     if (!rect || rect.width === 0) return index;
     return Math.round(((clientX - rect.left) / rect.width) * last);
   };
-  if (!current) return null;
+  if (choices.length === 0) return null;
   const detail = [
-    current.label,
-    current.isDefault ? gt({ context: "marks the default option" })`Default` : null,
-    current.description,
+    currentLabel,
+    current?.isDefault ? gt({ context: "marks the default option" })`Default` : null,
+    current?.description,
   ]
     .filter(Boolean)
     .join(" · ");
   return (
     <div className="flex min-w-40 flex-1 items-center gap-3">
+      {/* Every label shares one cell, so the track keeps its width as the level changes. */}
+      <span aria-hidden="true" className="grid min-w-0 max-w-28 shrink-0 text-sm">
+        {choices.map((choice) => (
+          <span
+            key={choice.id}
+            className={cn("col-start-1 row-start-1 truncate", choice !== current && "invisible")}
+          >
+            {choice.label}
+          </span>
+        ))}
+        {offList ? <span className="col-start-1 row-start-1 truncate">{currentLabel}</span> : null}
+      </span>
       <SharedTooltipTrigger
-        render={<span className="w-10 shrink-0 truncate text-sm" aria-hidden="true" />}
+        render={
+          <div
+            role="slider"
+            tabIndex={0}
+            aria-label={descriptor.label}
+            aria-valuemin={0}
+            aria-valuemax={last}
+            {...(offList ? {} : { "aria-valuenow": index })}
+            aria-valuetext={detail}
+            data-effort-level={currentLabel}
+            data-effort-row
+            className="group/effort relative h-6 min-w-0 flex-1 cursor-pointer touch-none outline-none"
+            onPointerDown={(event) => {
+              if (event.button !== 0) return;
+              event.currentTarget.setPointerCapture(event.pointerId);
+              pick(indexAt(event.clientX));
+            }}
+            onPointerMove={(event) => {
+              if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                pick(indexAt(event.clientX));
+              }
+            }}
+            onKeyDown={(event) => {
+              const step =
+                event.key === "ArrowRight" || event.key === "ArrowUp"
+                  ? index + 1
+                  : event.key === "ArrowLeft" || event.key === "ArrowDown"
+                    ? index - 1
+                    : event.key === "Home"
+                      ? 0
+                      : event.key === "End"
+                        ? last
+                        : event.key.length === 1 && event.key.trim() !== ""
+                          ? nextIndexByLetter(event.key)
+                          : null;
+              if (step === null || event.altKey || event.ctrlKey || event.metaKey) return;
+              event.preventDefault();
+              event.stopPropagation();
+              pick(step);
+            }}
+          />
+        }
         label={detail}
         side="top"
         className="max-w-56"
       >
-        {SHORT_LEVEL_LABELS[current.id] ?? current.label}
-      </SharedTooltipTrigger>
-      <div
-        role="slider"
-        tabIndex={0}
-        aria-label={descriptor.label}
-        aria-valuemin={0}
-        aria-valuemax={last}
-        aria-valuenow={index}
-        aria-valuetext={detail}
-        data-effort-level={current.label}
-        data-effort-row
-        className="group/effort relative h-6 min-w-0 flex-1 cursor-pointer touch-none outline-none"
-        onPointerDown={(event) => {
-          event.currentTarget.setPointerCapture(event.pointerId);
-          pick(indexAt(event.clientX));
-        }}
-        onPointerMove={(event) => {
-          if (event.currentTarget.hasPointerCapture(event.pointerId)) pick(indexAt(event.clientX));
-        }}
-        onKeyDown={(event) => {
-          const step =
-            event.key === "ArrowRight" || event.key === "ArrowUp"
-              ? index + 1
-              : event.key === "ArrowLeft" || event.key === "ArrowDown"
-                ? index - 1
-                : event.key === "Home"
-                  ? 0
-                  : event.key === "End"
-                    ? last
-                    : event.key.length === 1 && event.key.trim() !== ""
-                      ? nextIndexByLetter(event.key)
-                      : null;
-          if (step === null || event.altKey || event.ctrlKey || event.metaKey) return;
-          event.preventDefault();
-          event.stopPropagation();
-          pick(step);
-        }}
-      >
-        <div className="absolute inset-x-0 top-1/2 h-4 -translate-y-1/2 rounded-full bg-input/72">
+        <div className="absolute inset-x-0 top-1/2 h-4 -translate-y-1/2 rounded-full bg-input/72 forced-colors:border">
           <div
-            className="absolute inset-y-0 left-0 rounded-full bg-foreground/30 transition-[width] duration-150 ease-out motion-reduce:transition-none"
+            className={cn(
+              "absolute inset-y-0 left-0 rounded-full bg-foreground/40",
+              offList && "invisible",
+            )}
             style={{ width: `calc(var(--spacing) * 6 + (100% - var(--spacing) * 6) * ${ratio})` }}
           />
           <div ref={stopsRef} className="absolute inset-y-0 inset-x-3">
@@ -373,7 +428,7 @@ function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelec
                 className={cn(
                   "absolute top-1/2 -translate-1/2 rounded-full",
                   choice.isDefault ? "size-1.5" : "size-1",
-                  stop <= index ? "bg-background/60" : "bg-muted-foreground/60",
+                  stop <= index && !offList ? "bg-background/60" : "bg-muted-foreground/60",
                 )}
                 style={{ left: `${last > 0 ? (stop / last) * 100 : 0}%` }}
               />
@@ -381,10 +436,13 @@ function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelec
           </div>
         </div>
         <span
-          className="absolute top-0 size-6 rounded-full border border-foreground/15 bg-popover shadow-sm transition-[left] duration-150 ease-out group-focus-visible/effort:ring-2 group-focus-visible/effort:ring-ring group-focus-visible/effort:ring-inset motion-reduce:transition-none"
+          className={cn(
+            "absolute top-0 size-6 rounded-full border-2 border-foreground/60 bg-popover shadow-sm group-focus-visible/effort:ring-2 group-focus-visible/effort:ring-ring group-focus-visible/effort:ring-inset forced-colors:group-focus-visible/effort:outline-2 forced-colors:group-focus-visible/effort:outline-dashed forced-colors:group-focus-visible/effort:-outline-offset-2",
+            offList && "invisible",
+          )}
           style={{ left: `calc((100% - var(--spacing) * 6) * ${ratio})` }}
         />
-      </div>
+      </SharedTooltipTrigger>
     </div>
   );
 }
@@ -424,11 +482,9 @@ function FooterControls(props: { traits: TraitsSelectionInput }) {
         ) : (
           <EffortSlider descriptor={effort.descriptor} traits={traits} />
         )
-      ) : (
-        <span className="flex-1" />
-      )}
+      ) : null}
       {effort?.kind === "boolean" ? (
-        <FooterToggle descriptor={effort.descriptor} traits={traits} />
+        <FooterToggle descriptor={effort.descriptor} traits={traits} effortLevel />
       ) : null}
       {others.map((control) =>
         control.kind === "boolean" ? (
@@ -483,12 +539,12 @@ function PermissionsMenu(props: {
         render={
           <MenuTrigger
             render={
-              <button
+              <Button
                 ref={triggerRef}
-                type="button"
+                variant="outline"
+                size="icon-sm"
                 data-composer-permissions-trigger
                 aria-label={label}
-                className={cn(FOOTER_PILL, "w-7 justify-center px-0")}
               />
             }
           />
@@ -496,7 +552,7 @@ function PermissionsMenu(props: {
         label={label}
         side="top"
       >
-        <CurrentIcon aria-hidden="true" className="size-3.5" />
+        <CurrentIcon aria-hidden="true" />
       </SharedTooltipTrigger>
       <MenuPopup
         side="top"
@@ -543,12 +599,15 @@ export function ComposerPickerFooter(props: {
       data-model-picker-effort
       className="flex min-h-12 flex-wrap items-center gap-2 border-t border-border/70 px-3 py-2"
     >
-      {props.traits ? <FooterControls traits={props.traits} /> : <span className="flex-1" />}
-      <PermissionsMenu
-        runtimeMode={props.runtimeMode}
-        options={props.runtimeModeOptions}
-        onChange={props.onRuntimeModeChange}
-      />
+      {props.traits ? <FooterControls traits={props.traits} /> : null}
+      {/* Pinned to the trailing edge, also when the footer wraps. */}
+      <div className="ms-auto flex">
+        <PermissionsMenu
+          runtimeMode={props.runtimeMode}
+          options={props.runtimeModeOptions}
+          onChange={props.onRuntimeModeChange}
+        />
+      </div>
     </div>
   );
 }

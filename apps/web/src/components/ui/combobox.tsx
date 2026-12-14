@@ -109,10 +109,29 @@ function ComboboxInput({
   );
 }
 
-function ComboboxSearchInput(props: React.ComponentProps<typeof ComboboxInput>) {
+function ComboboxSearchInput({
+  flush = false,
+  ...props
+}: React.ComponentProps<typeof ComboboxInput> & {
+  /** Runs the divider under the field edge to edge, for a search that heads a whole popup. */
+  flush?: boolean;
+}) {
   return (
-    <label className="block min-w-0 shrink-0 cursor-text px-3 pt-2.5">
-      <div className="relative -translate-y-px border-b border-border/70 pb-1.5 transition-colors focus-within:border-ring">
+    <label
+      className={cn(
+        "block min-w-0 shrink-0 cursor-text px-3",
+        flush
+          ? "border-b border-border/70 py-1.5 transition-colors focus-within:border-ring"
+          : "pt-2.5",
+      )}
+    >
+      <div
+        className={cn(
+          "relative",
+          !flush &&
+            "-translate-y-px border-b border-border/70 pb-1.5 transition-colors focus-within:border-ring",
+        )}
+      >
         <SearchIcon
           aria-hidden="true"
           className="pointer-events-none absolute top-1.5 left-0 size-4 shrink-0 text-muted-foreground/55"

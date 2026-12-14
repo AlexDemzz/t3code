@@ -87,23 +87,29 @@ function Footer() {
         runtimeModeOptions={[]}
         onRuntimeModeChange={() => {}}
       />
-      <p role="status">{describeComposerEffort(traits, "label", "sm").suffix}</p>
+      <p role="status" aria-label="Effort label">
+        {describeComposerEffort(traits, "label", "sm").suffix}
+      </p>
+      <p role="status" aria-label="Effort bars">
+        {describeComposerEffort(traits, "bars", "sm").suffix}
+      </p>
     </>
   );
 }
 
 it("slides an agent's reasoning levels and keeps its other options beside the slider", async () => {
   await using screen = await render(<Footer />, { router: false }); // no routes involved
-  const status = screen.getByRole("status");
+  const label = screen.getByRole("status", { name: "Effort label" });
+  const bars = screen.getByRole("status", { name: "Effort bars" });
+  expect(bars.element().querySelector("[data-composer-effort-glyph]")).not.toBeNull();
   const slider = screen.getByRole("slider", { name: "Thinking" });
   await expect.element(slider).toHaveAttribute("aria-valuetext", "Medium");
-  await expect.element(screen.getByRole("radio", { name: "Plan" })).not.toBeInTheDocument();
-  await expect.element(status).toHaveTextContent("Medium");
+  await expect.element(label).toHaveTextContent("Medium");
 
   await userEvent.click(slider);
   await userEvent.keyboard("{End}");
   await expect.element(slider).toHaveAttribute("aria-valuetext", "High");
-  await expect.element(status).toHaveTextContent("High");
+  await expect.element(label).toHaveTextContent("High");
   await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
   await expect.element(slider).toHaveAttribute("aria-valuetext", "Low");
   await userEvent.keyboard("m");
@@ -115,9 +121,60 @@ it("slides an agent's reasoning levels and keeps its other options beside the sl
     .toHaveAttribute("aria-pressed", "true");
 
   await userEvent.click(screen.getByRole("button", { name: "Session Mode: Bypass Permissions" }));
+  await expect
+    .element(page.getByRole("menuitemradio", { name: "Bypass Permissions" }))
+    .toHaveFocus();
   await userEvent.click(page.getByRole("menuitemradio", { name: "Plan" }));
   await expect
     .element(screen.getByRole("button", { name: "Session Mode: Plan" }))
     .toBeInTheDocument();
-  await expect.element(screen.getByRole("button", { name: "Speed: Standard" })).toBeInTheDocument();
+  await expect.element(page.getByRole("menuitemradio")).not.toBeInTheDocument();
+});
+
+it("names an Ultrathink prompt prefix instead of the lowest level", async () => {
+  const claudeModels: ReadonlyArray<ServerProviderModel> = [
+    {
+      slug: "opus",
+      name: "Opus",
+      isCustom: false,
+      capabilities: createModelCapabilities({
+        optionDescriptors: [
+          {
+            id: "effort",
+            label: "Reasoning",
+            type: "select",
+            role: "reasoning",
+            currentValue: "medium",
+            promptInjectedValues: ["ultrathink"],
+            options: [
+              { id: "low", label: "Low" },
+              { id: "medium", label: "Medium" },
+              { id: "high", label: "High" },
+              { id: "ultrathink", label: "Ultrathink" },
+            ],
+          },
+        ],
+      }),
+    },
+  ];
+  await using screen = await render(
+    <ComposerPickerFooter
+      traits={{
+        provider: ProviderDriverKind.make("claudeAgent"),
+        instanceId: ProviderInstanceId.make("claudeAgent"),
+        models: claudeModels,
+        model: "opus",
+        modelOptions: [],
+        promptUltrathink: "prefix",
+        onModelOptionsChange: () => {},
+      }}
+      runtimeMode="full-access"
+      runtimeModeOptions={[]}
+      onRuntimeModeChange={() => {}}
+    />,
+    { router: false }, // no routes involved
+  );
+  const slider = screen.getByRole("slider", { name: "Reasoning" });
+  await expect.element(slider).toHaveAttribute("aria-valuetext", "Ultrathink");
+  await expect.element(slider).not.toHaveAttribute("aria-valuenow");
 });

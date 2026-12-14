@@ -366,11 +366,11 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   onInstanceModelChange: (instanceId: ProviderInstanceId, model: string) => void;
   /** The owning popup moves focus here when it opens (its `initialFocus`). */
   searchInputRef: RefObject<HTMLInputElement | null>;
-  /** Sits beside an effort column: fills the shared row, and stacks above it on narrow screens. */
+  /** Fills a popup with a footer: search spans the top, the rail and list share the row below. */
   docked?: boolean;
-  /** Right at the end of the search text moves into the popup's effort column. */
+  /** Right at the end of the search text moves into the popup's effort control. */
   onFocusEffort?: () => void;
-  /** Closes the list column, inside the popup's fixed height. */
+  /** Closes the list, inside the popup's fixed height. */
   listFooter?: ReactNode;
   onAddProvider?: () => void;
 }) {
@@ -961,6 +961,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
 
   const searchInput = (
     <ComboboxSearchInput
+      flush={props.docked === true}
       ref={searchInputRef}
       placeholder={gt`Search models...`}
       value={searchQuery}
@@ -980,7 +981,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
           !e.ctrlKey &&
           !e.metaKey &&
           ((e.key === "ArrowLeft" && !e.shiftKey && searchQuery.length === 0) ||
-            (e.key === "Tab" && e.shiftKey))
+            (e.key === "Tab" && e.shiftKey && !props.docked))
         ) {
           const sidebar = e.currentTarget
             .closest("[data-model-picker-content]")
@@ -1013,7 +1014,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
         ) {
           e.preventDefault();
           e.stopPropagation();
-          // The column shows the selected model's effort, so a highlighted model is picked
+          // The footer shows the selected model's effort, so a highlighted model is picked
           // first; the owning popup then moves focus to that model's levels.
           const highlighted = highlightedModelKeyRef.current
             ? parseModelPickerModelKey(highlightedModelKeyRef.current)
@@ -1124,6 +1125,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
           <div className={props.docked ? "flex min-h-0 flex-1 flex-row" : "contents"}>
             {showSidebar && (
               <ModelPickerSidebar
+                tile={props.docked === true}
                 selectedInstanceId={selectedInstanceId}
                 onSelectInstance={handleSelectInstance}
                 onFocusSearch={focusSearchInput}
