@@ -494,7 +494,14 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
             <div
               className="contents"
               onKeyDown={(event) => {
-                if (event.key !== "ArrowLeft" || event.altKey || event.ctrlKey || event.metaKey)
+                if (
+                  event.key !== "ArrowLeft" ||
+                  event.repeat ||
+                  event.shiftKey ||
+                  event.altKey ||
+                  event.ctrlKey ||
+                  event.metaKey
+                )
                   return;
                 // Menus portal out of the footer; their own keys stay theirs.
                 if (!event.currentTarget.contains(event.target as Node)) return;

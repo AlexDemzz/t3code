@@ -238,7 +238,7 @@ function FooterOptionMenu(props: { descriptor: SelectDescriptor; traits: TraitsS
             render={
               <Button
                 ref={triggerRef}
-                variant="outline"
+                variant="chip"
                 size="compact"
                 data-effort-row
                 aria-label={label}
@@ -249,12 +249,12 @@ function FooterOptionMenu(props: { descriptor: SelectDescriptor; traits: TraitsS
         label={label}
         side="top"
       >
-        {current === "Fast" || current === "Ultrafast" ? (
-          <FastBolt ultra={current === "Ultrafast"} />
-        ) : null}
         <span className="max-w-24 truncate text-muted-foreground max-sm:hidden">
           {descriptor.label}
         </span>
+        {current === "Fast" || current === "Ultrafast" ? (
+          <FastBolt ultra={current === "Ultrafast"} />
+        ) : null}
         <span className="max-w-28 truncate">{current}</span>
         <ChevronUpIcon aria-hidden="true" />
       </SharedTooltipTrigger>
@@ -349,7 +349,7 @@ function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelec
   const indexAt = (clientX: number) => {
     const rect = stopsRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0) return index;
-    return Math.round(((clientX - rect.left) / rect.width) * last);
+    return Math.min(last, Math.max(0, Math.round(((clientX - rect.left) / rect.width) * last)));
   };
   if (choices.length === 0) return null;
   const detail = [
@@ -411,10 +411,7 @@ function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelec
                         : event.key.length === 1 && event.key.trim() !== ""
                           ? nextIndexByLetter(event.key)
                           : null;
-              // Below the lowest level, Left leaves for search as on the footer's other controls.
-              if (step === null || step < 0 || event.altKey || event.ctrlKey || event.metaKey) {
-                return;
-              }
+              if (step === null || event.altKey || event.ctrlKey || event.metaKey) return;
               event.preventDefault();
               event.stopPropagation();
               pick(step);
@@ -566,7 +563,7 @@ function PermissionsMenu(props: {
             render={
               <Button
                 ref={triggerRef}
-                variant="outline"
+                variant="chip"
                 size="compact"
                 data-composer-permissions-trigger
                 aria-label={label}
@@ -623,7 +620,7 @@ export function ComposerPickerFooter(props: {
   return (
     <div
       data-model-picker-effort
-      className="flex min-h-12 flex-wrap items-center gap-2 border-t border-border/70 px-3 py-2"
+      className="flex min-h-12 shrink-0 flex-wrap items-center gap-2 border-t border-border/70 px-3 py-2 pointer-coarse:gap-y-4.5"
     >
       {props.traits ? <FooterControls traits={props.traits} /> : null}
       {/* Pinned to the trailing edge, also when the footer wraps. */}
