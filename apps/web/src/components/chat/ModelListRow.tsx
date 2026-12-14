@@ -32,6 +32,10 @@ export const ModelListRow = memo(function ModelListRow(props: {
   showNewBadge?: boolean;
   unavailable?: boolean;
   jumpLabel?: string | null;
+  /** The docked picker's row: the name alone, its check at the far end, shortcuts unlabeled. */
+  plain?: boolean;
+  /** A provider tab names the provider already, so only mixed lists need the logo. */
+  showProviderIcon?: boolean;
   disabledReason?: string | null;
   onToggleFavorite: (instanceId: ProviderInstanceId, slug: string) => void;
 }) {
@@ -55,19 +59,21 @@ export const ModelListRow = memo(function ModelListRow(props: {
           "data-disabled:pointer-events-auto data-disabled:cursor-not-allowed",
       )}
     >
-      {/* One row shape in every tab: the logo names the provider, so Favorites needs no second line. */}
-      <ProviderInstanceIcon
-        driverKind={props.driverKind}
-        displayName={props.providerDisplayName}
-        accentColor={props.providerAccentColor}
-        acpRegistryAgentId={props.acpRegistryAgentId}
-        acpRegistryIconUrl={props.acpRegistryIconUrl}
-        showBadge={props.showInstanceBadge}
-        className="size-4"
-        iconClassName="size-4"
-        indicatorBackground="var(--popover)"
-        badgeClassName="right-[-0.125rem] bottom-[-0.125rem] h-3 min-w-3 px-0.5 text-5xs"
-      />
+      {/* The logo names the provider, so Favorites needs no second line. */}
+      {props.showProviderIcon === false ? null : (
+        <ProviderInstanceIcon
+          driverKind={props.driverKind}
+          displayName={props.providerDisplayName}
+          accentColor={props.providerAccentColor}
+          acpRegistryAgentId={props.acpRegistryAgentId}
+          acpRegistryIconUrl={props.acpRegistryIconUrl}
+          showBadge={props.showInstanceBadge}
+          className="size-4"
+          iconClassName="size-4"
+          indicatorBackground="var(--popover)"
+          badgeClassName="right-[-0.125rem] bottom-[-0.125rem] h-3 min-w-3 px-0.5 text-5xs"
+        />
+      )}
       <div className="flex min-w-0 flex-1 items-center gap-2 text-left">
         <div
           className="min-w-0 truncate text-sm font-normal leading-snug"
@@ -81,7 +87,9 @@ export const ModelListRow = memo(function ModelListRow(props: {
           {/* The logo is decorative, so name the provider for screen readers. */}
           <span className="sr-only">, {props.providerDisplayName}</span>
         </div>
-        {props.isSelected ? <CheckIcon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
+        {props.isSelected && !props.plain ? (
+          <CheckIcon className="size-3.5 shrink-0" aria-hidden="true" />
+        ) : null}
         {props.subProvider ? (
           <span className="min-w-0 shrink truncate text-xs text-muted-foreground/70">
             {props.subProvider}
@@ -131,7 +139,19 @@ export const ModelListRow = memo(function ModelListRow(props: {
           label={props.isFavorite ? gt`Remove from favorites` : gt`Add to favorites`}
           align="center"
         />
-        {props.jumpLabel ? <Kbd>{props.jumpLabel}</Kbd> : null}
+        {props.jumpLabel ? (
+          <Kbd
+            className={cn(
+              props.plain &&
+                "hidden group-hover:inline-flex group-data-highlighted:inline-flex pointer-coarse:hidden",
+            )}
+          >
+            {props.jumpLabel}
+          </Kbd>
+        ) : null}
+        {props.isSelected && props.plain ? (
+          <CheckIcon className="size-4 shrink-0" aria-hidden="true" />
+        ) : null}
       </div>
     </ComboboxItem>
   );

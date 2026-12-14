@@ -1,4 +1,6 @@
 {
+  "78e65f4644c80ab8": "Färre modeller",
+  "a5b5a5a886f92edc": ["Fler modeller (", ["count"], ")"],
   "58340a699c9ec941": "Sidochatt",
   "80b5e637e4e2b99b": "Kommentarer måste förankras på en rad i diffen.",
   "ee478f4526b4ca8f": "Tråd",
@@ -9570,13 +9572,7 @@
   "25c5ce0cd564a6eb": [["option"], " på"],
   "e124560813bfaf77": [["option"], " av"],
   "32cf7644d9c2ba41": "Standard",
-  "ec8f64656b3d83a8": "På",
-  "5247616dc4bf5c38": "Av",
-  "d8f19562174b57a4": "Alternativ",
-  "3fbd7249c987df12": "Ansträngning",
   "0ed645b93e33d0b7": "Snabb",
-  "12cf096dc7f93d43": "Standard",
-  "1ed68d1bf9db2d7a": "Inga ansträngningsnivåer",
   "c4a614427d045f96": "Avbryt",
   "b4707ca271ed6492": "Avböj",
   "bf587ec07350b1ba": "Tillåt alltid under den här sessionen",
@@ -10102,8 +10098,6 @@
     " är inte tillgänglig i den här tråden. Starta en ny tråd för att byta leverantör."
   ],
   "23272f8283b03525": "Sök modeller...",
-  "7c8d8879807f87f4": "Visa färre",
-  "31339673e5f0d894": "Visa fler",
   "15d6b137becbec62": "Inte tillgänglig",
   "0b22b1c734847fe6": [
     [

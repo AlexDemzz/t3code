@@ -1,4 +1,6 @@
 {
+  "78e65f4644c80ab8": "Menos modelos",
+  "a5b5a5a886f92edc": ["Mais modelos (", ["count"], ")"],
   "58340a699c9ec941": "Chat paralelo",
   "80b5e637e4e2b99b": "Os comentários devem estar vinculados a uma linha dentro do diff.",
   "ee478f4526b4ca8f": "Thread",
@@ -9654,13 +9656,7 @@
   "25c5ce0cd564a6eb": [["option"], " ativado"],
   "e124560813bfaf77": [["option"], " desativado"],
   "32cf7644d9c2ba41": "Padrão",
-  "ec8f64656b3d83a8": "Ativado",
-  "5247616dc4bf5c38": "Desativado",
-  "d8f19562174b57a4": "Opções",
-  "3fbd7249c987df12": "Esforço",
   "0ed645b93e33d0b7": "Rápido",
-  "12cf096dc7f93d43": "Padrão",
-  "1ed68d1bf9db2d7a": "Nenhum nível de esforço",
   "c4a614427d045f96": "Cancelar",
   "b4707ca271ed6492": "Recusar",
   "bf587ec07350b1ba": "Sempre permitir nesta sessão",
@@ -10182,8 +10178,6 @@
     " não está disponível nesta thread. Inicie uma nova thread para trocar de provedor."
   ],
   "23272f8283b03525": "Pesquisar modelos...",
-  "7c8d8879807f87f4": "Mostrar menos",
-  "31339673e5f0d894": "Mostrar mais",
   "15d6b137becbec62": "Indisponível",
   "0b22b1c734847fe6": [
     [

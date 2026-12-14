@@ -1,4 +1,6 @@
 {
+  "78e65f4644c80ab8": "Moins de modèles",
+  "a5b5a5a886f92edc": ["Plus de modèles (", ["count"], ")"],
   "58340a699c9ec941": "Discussion annexe",
   "80b5e637e4e2b99b": "Les commentaires doivent être rattachés à une ligne du diff.",
   "ee478f4526b4ca8f": "Fil",
@@ -9676,13 +9678,7 @@
   "25c5ce0cd564a6eb": [["option"], " activé"],
   "e124560813bfaf77": [["option"], " désactivé"],
   "32cf7644d9c2ba41": "Par défaut",
-  "ec8f64656b3d83a8": "Activé",
-  "5247616dc4bf5c38": "Désactivé",
-  "d8f19562174b57a4": "Options",
-  "3fbd7249c987df12": "Effort",
   "0ed645b93e33d0b7": "Rapide",
-  "12cf096dc7f93d43": "Standard",
-  "1ed68d1bf9db2d7a": "Aucun niveau d’effort",
   "c4a614427d045f96": "Annuler",
   "b4707ca271ed6492": "Refuser",
   "bf587ec07350b1ba": "Toujours autoriser pour cette session",
@@ -10212,8 +10208,6 @@
     " n’est pas disponible dans ce fil. Démarrez un nouveau fil pour changer de fournisseur."
   ],
   "23272f8283b03525": "Rechercher des modèles...",
-  "7c8d8879807f87f4": "Afficher moins",
-  "31339673e5f0d894": "Afficher plus",
   "15d6b137becbec62": "Indisponible",
   "0b22b1c734847fe6": [
     [
