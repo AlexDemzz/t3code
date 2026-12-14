@@ -1175,7 +1175,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                           aria-hidden="true"
                           className={cn(
                             "size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none",
-                            legacySection.isExpanded && "-rotate-90",
+                            legacySection.isExpanded && "rotate-90",
                           )}
                         />
                       </ComboboxItem>

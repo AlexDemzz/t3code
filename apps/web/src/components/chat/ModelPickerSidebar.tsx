@@ -47,7 +47,7 @@ function describeUnavailableInstance(
 const PICKER_TOOLTIP_SIDE = "left" as const;
 const PICKER_TOOLTIP_SIDE_OFFSET = 8;
 const RAIL_BUTTON_CLASS_NAME =
-  "relative isolate flex w-full cursor-pointer aspect-square items-center justify-center rounded-md transition-colors hover:bg-foreground/10 focus-visible:bg-foreground/10 focus-visible:outline-none";
+  "relative isolate flex w-full cursor-pointer aspect-square items-center justify-center rounded-md transition-colors hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2 in-data-tile:aria-pressed:bg-foreground/10 in-data-tile:aria-pressed:ring-1 in-data-tile:aria-pressed:ring-inset in-data-tile:aria-pressed:ring-foreground/40 forced-colors:in-data-tile:aria-pressed:border-2";
 
 const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
   entry: ProviderInstanceEntry;
@@ -180,10 +180,8 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
 
   return (
     <Toolbar.Root
-      className={cn(
-        "flex w-11 shrink-0 flex-col overflow-hidden bg-muted/30",
-        props.tile && "[&_[aria-pressed=true]]:bg-foreground/10",
-      )}
+      className="flex w-11 shrink-0 flex-col overflow-hidden bg-muted/30"
+      data-tile={props.tile || undefined}
       data-model-picker-sidebar="true"
       aria-label={m(msg("Providers"))}
       orientation="vertical"

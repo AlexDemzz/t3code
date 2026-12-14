@@ -149,8 +149,12 @@ export const ModelListRow = memo(function ModelListRow(props: {
             {props.jumpLabel}
           </Kbd>
         ) : null}
-        {props.isSelected && props.plain ? (
-          <CheckIcon className="size-4 shrink-0" aria-hidden="true" />
+        {props.plain ? (
+          // Every row keeps the slot, so the star does not shift on the selected row.
+          <CheckIcon
+            className={cn("size-4 shrink-0", !props.isSelected && "invisible")}
+            aria-hidden="true"
+          />
         ) : null}
       </div>
     </ComboboxItem>

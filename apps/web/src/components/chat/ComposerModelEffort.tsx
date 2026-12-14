@@ -193,7 +193,7 @@ function FooterToggle(props: {
 }) {
   return (
     <Toggle
-      variant="outline"
+      variant="chip"
       size="compact"
       pressed={props.descriptor.currentValue === true}
       onPressedChange={(next) => props.traits.changeBoolean(props.descriptor.id, next)}
@@ -225,9 +225,11 @@ function FooterOptionMenu(props: { descriptor: SelectDescriptor; traits: TraitsS
       onOpenChange={setOpen}
       onOpenChangeComplete={(isOpen) => {
         if (!isOpen) return;
-        popupRef.current
-          ?.querySelector<HTMLElement>('[role="menuitemradio"][aria-checked="true"]')
-          ?.focus({ preventScroll: true });
+        const checked = popupRef.current?.querySelector<HTMLElement>(
+          '[role="menuitemradio"][aria-checked="true"]',
+        );
+        checked?.focus({ preventScroll: true });
+        checked?.scrollIntoView({ block: "nearest" });
       }}
     >
       <SharedTooltipTrigger
@@ -250,6 +252,9 @@ function FooterOptionMenu(props: { descriptor: SelectDescriptor; traits: TraitsS
         {current === "Fast" || current === "Ultrafast" ? (
           <FastBolt ultra={current === "Ultrafast"} />
         ) : null}
+        <span className="max-w-24 truncate text-muted-foreground max-sm:hidden">
+          {descriptor.label}
+        </span>
         <span className="max-w-28 truncate">{current}</span>
         <ChevronUpIcon aria-hidden="true" />
       </SharedTooltipTrigger>
@@ -328,6 +333,8 @@ function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelec
     value;
   const ratio = last > 0 ? Math.min(index, last) / last : 0;
   const pick = (next: number) => {
+    // Above the listed levels, only a step down or an explicit level leaves Ultrathink.
+    if (offList && next >= index) return;
     const choice = choices[Math.min(last, Math.max(0, next))];
     if (choice && choice.id !== value) traits.changeSelect(descriptor, choice.id);
   };
@@ -353,7 +360,7 @@ function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelec
     .filter(Boolean)
     .join(" · ");
   return (
-    <div className="flex min-w-40 flex-1 items-center gap-3">
+    <div className="flex grow basis-40 items-center gap-3">
       {/* Every label shares one cell, so the track keeps its width as the level changes. */}
       <span aria-hidden="true" className="grid min-w-0 max-w-28 shrink-0 text-sm">
         {choices.map((choice) => (
@@ -373,12 +380,12 @@ function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelec
             tabIndex={0}
             aria-label={descriptor.label}
             aria-valuemin={0}
-            aria-valuemax={last}
-            {...(offList ? {} : { "aria-valuenow": index })}
+            aria-valuemax={offList ? index : last}
+            aria-valuenow={index}
             aria-valuetext={detail}
             data-effort-level={currentLabel}
             data-effort-row
-            className="group/effort relative h-6 min-w-0 flex-1 cursor-pointer touch-none outline-none"
+            className="group/effort relative h-6 min-w-20 flex-1 cursor-pointer touch-none outline-none pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:top-1/2 pointer-coarse:after:min-h-11 pointer-coarse:after:-translate-y-1/2"
             onPointerDown={(event) => {
               if (event.button !== 0) return;
               event.currentTarget.setPointerCapture(event.pointerId);
@@ -398,7 +405,9 @@ function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelec
                     : event.key === "Home"
                       ? 0
                       : event.key === "End"
-                        ? last
+                        ? offList
+                          ? index
+                          : last
                         : event.key.length === 1 && event.key.trim() !== ""
                           ? nextIndexByLetter(event.key)
                           : null;
@@ -413,7 +422,14 @@ function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelec
         side="top"
         className="max-w-56"
       >
-        <div className="absolute inset-x-0 top-1/2 h-4 -translate-y-1/2 rounded-full bg-input/72 forced-colors:border">
+        <div
+          className={cn(
+            "absolute inset-x-0 top-1/2 h-4 -translate-y-1/2 rounded-full bg-input forced-colors:border",
+            // The thumb carries focus; without one, the track shows it.
+            offList &&
+              "group-focus-visible/effort:ring-2 group-focus-visible/effort:ring-ring group-focus-visible/effort:ring-inset forced-colors:group-focus-visible/effort:outline-2 forced-colors:group-focus-visible/effort:outline-dashed forced-colors:group-focus-visible/effort:-outline-offset-2",
+          )}
+        >
           <div
             className={cn(
               "absolute inset-y-0 left-0 rounded-full bg-foreground/40",
@@ -428,7 +444,7 @@ function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelec
                 className={cn(
                   "absolute top-1/2 -translate-1/2 rounded-full",
                   choice.isDefault ? "size-1.5" : "size-1",
-                  stop <= index && !offList ? "bg-background/60" : "bg-muted-foreground/60",
+                  stop <= index && !offList ? "bg-background" : "bg-muted-foreground/60",
                 )}
                 style={{ left: `${last > 0 ? (stop / last) * 100 : 0}%` }}
               />
@@ -502,7 +518,13 @@ function FooterControls(props: { traits: TraitsSelectionInput }) {
         ),
       )}
       {speedSelect ? <FooterOptionMenu descriptor={speedSelect} traits={traits} /> : null}
-      {ultracodeToggle ? <FooterToggle descriptor={ultracodeToggle} traits={traits} /> : null}
+      {ultracodeToggle ? (
+        <FooterToggle
+          descriptor={ultracodeToggle}
+          traits={traits}
+          icon={<WorkflowIcon aria-hidden="true" />}
+        />
+      ) : null}
       {fastToggle ? (
         <FooterToggle
           descriptor={{ ...fastToggle, label: messages(msg({ context: "response speed" })`Fast`) }}
@@ -542,7 +564,7 @@ function PermissionsMenu(props: {
               <Button
                 ref={triggerRef}
                 variant="outline"
-                size="icon-sm"
+                size="compact"
                 data-composer-permissions-trigger
                 aria-label={label}
               />
@@ -553,6 +575,7 @@ function PermissionsMenu(props: {
         side="top"
       >
         <CurrentIcon aria-hidden="true" />
+        <ChevronUpIcon aria-hidden="true" />
       </SharedTooltipTrigger>
       <MenuPopup
         side="top"

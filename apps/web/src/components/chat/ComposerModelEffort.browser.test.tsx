@@ -131,7 +131,8 @@ it("slides an agent's reasoning levels and keeps its other options beside the sl
   await expect.element(page.getByRole("menuitemradio")).not.toBeInTheDocument();
 });
 
-it("names an Ultrathink prompt prefix instead of the lowest level", async () => {
+it("keeps an Ultrathink prompt prefix above the levels until a step down", async () => {
+  const picked: Array<ReadonlyArray<ProviderOptionSelection> | undefined> = [];
   const claudeModels: ReadonlyArray<ServerProviderModel> = [
     {
       slug: "opus",
@@ -166,7 +167,7 @@ it("names an Ultrathink prompt prefix instead of the lowest level", async () => 
         model: "opus",
         modelOptions: [],
         promptUltrathink: "prefix",
-        onModelOptionsChange: () => {},
+        onModelOptionsChange: (next) => picked.push(next),
       }}
       runtimeMode="full-access"
       runtimeModeOptions={[]}
@@ -176,5 +177,11 @@ it("names an Ultrathink prompt prefix instead of the lowest level", async () => 
   );
   const slider = screen.getByRole("slider", { name: "Reasoning" });
   await expect.element(slider).toHaveAttribute("aria-valuetext", "Ultrathink");
-  await expect.element(slider).not.toHaveAttribute("aria-valuenow");
+
+  await userEvent.tab();
+  await expect.element(slider).toHaveFocus();
+  await userEvent.keyboard("{ArrowRight}{End}");
+  expect(picked).toHaveLength(0);
+  await userEvent.keyboard("{ArrowLeft}");
+  expect(picked).toEqual([[{ id: "effort", value: "high" }]]);
 });
