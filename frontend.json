@@ -1,0 +1,5 @@
+{
+  "title": "Docked console composer",
+  "description": "The composer docks to the bottom of the chat as a full-width console: one hairline, larger prompt text, controls in a single row and a full-height send button. Monochrome, so any theme colors it.",
+  "slug": "docked-console-composer"
+}
