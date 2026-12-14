@@ -42,6 +42,9 @@ export interface PanelLayoutControlsProps {
   onToggleRightPanel: () => void;
 }
 
+const SEGMENT_TOGGLE_CLASS_NAME =
+  "relative h-7 min-w-7 shrink-0 rounded-none border-0 px-2 text-muted-foreground transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] before:rounded-none hover:bg-foreground/[0.05] hover:text-foreground active:scale-[0.97] data-pressed:bg-foreground/12 data-pressed:text-foreground data-pressed:[&_svg]:opacity-100 motion-reduce:transition-none motion-reduce:active:scale-100 [-webkit-app-region:no-drag]";
+
 export const PanelLayoutControls = memo(function PanelLayoutControls({
   showThreadPanelControl = true,
   showTerminalControl = true,
@@ -66,14 +69,14 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
   const closeFromPanelByPointer = useRef(false);
   const threadPanelToggle = (
     <Toggle
-      className="relative shrink-0 [-webkit-app-region:no-drag]"
+      className={SEGMENT_TOGGLE_CLASS_NAME}
       pressed={threadPanelOpen}
       onPressedChange={threadPanelPresentation === "popover" ? undefined : onToggleThreadPanel}
       aria-label={gt`Toggle thread details panel`}
       variant="ghost"
       size="sm"
     >
-      <SquareMenuIcon className="size-4" />
+      <SquareMenuIcon className="size-3.5" />
     </Toggle>
   );
   const threadPanelControl = (
@@ -96,7 +99,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
 
   return (
     <div
-      className="flex h-full shrink-0 items-center gap-1 [-webkit-app-region:no-drag]"
+      className="inline-flex shrink-0 items-center divide-x divide-border/70 overflow-hidden rounded-md border border-border/80 bg-foreground/[0.03] [-webkit-app-region:no-drag]"
       data-panel-layout-controls
     >
       {showThreadPanelControl ? threadPanelControl : null}
@@ -113,7 +116,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
           side="bottom"
         >
           <Toggle
-            className="shrink-0 [-webkit-app-region:no-drag]"
+            className={SEGMENT_TOGGLE_CLASS_NAME}
             pressed={terminalOpen}
             onPointerEnter={terminalAvailable ? preloadThreadTerminalDrawer : undefined}
             onFocus={terminalAvailable ? preloadThreadTerminalDrawer : undefined}
@@ -123,7 +126,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
             size="sm"
             disabled={!terminalAvailable}
           >
-            <PanelBottomIcon className="size-4" />
+            <PanelBottomIcon className="size-3.5" />
           </Toggle>
         </SharedTooltipTrigger>
       ) : null}
@@ -140,7 +143,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
           side="bottom"
         >
           <Toggle
-            className="shrink-0 [-webkit-app-region:no-drag]"
+            className={SEGMENT_TOGGLE_CLASS_NAME}
             pressed={rightPanelOpen}
             onPointerDown={() => {
               // The press moves focus onto this button, so read where it was first.
@@ -163,7 +166,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
             size="sm"
             disabled={!rightPanelAvailable}
           >
-            <PanelRightIcon className="size-4" />
+            <PanelRightIcon className="size-3.5" />
           </Toggle>
         </SharedTooltipTrigger>
       ) : null}
@@ -191,14 +194,14 @@ export const RightPanelMaximizeControl = memo(function RightPanelMaximizeControl
     <SharedTooltipTrigger
       render={
         <Toggle
-          className="shrink-0 [-webkit-app-region:no-drag]"
+          className="h-7 min-w-7 shrink-0 rounded-md border border-border/80 bg-foreground/[0.03] px-1.5 text-muted-foreground transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-foreground/[0.06] hover:text-foreground active:scale-[0.97] data-pressed:bg-foreground/12 data-pressed:text-foreground motion-reduce:transition-none motion-reduce:active:scale-100 [-webkit-app-region:no-drag]"
           pressed={maximized}
           onPressedChange={onToggle}
           aria-label={label}
           variant="ghost"
           size="sm"
         >
-          {maximized ? <Minimize2Icon className="size-4" /> : <Maximize2Icon className="size-4" />}
+          {maximized ? <Minimize2Icon className="size-3.5" /> : <Maximize2Icon className="size-3.5" />}
         </Toggle>
       }
       label={tooltipLabel}
@@ -213,7 +216,7 @@ export function ThreadPanelHeaderControl(props: PanelLayoutControlsProps) {
   return (
     <div
       className={cn(
-        "absolute top-[var(--workspace-controls-top)] right-[calc(env(safe-area-inset-right)+0.75rem)] z-50 flex h-[var(--workspace-topbar-height)] items-center [-webkit-app-region:no-drag]",
+        "absolute inset-y-0 right-[calc(env(safe-area-inset-right)+0.75rem)] z-50 flex items-center [-webkit-app-region:no-drag]",
         mobileSidebarSheetMounted && "hidden",
       )}
       data-workspace-titlebar-controls
@@ -260,7 +263,10 @@ export function WorkspaceTitlebarControls(props: {
     <div
       ref={controlsRef}
       className={cn(
-        "pointer-events-none fixed top-[var(--workspace-controls-top)] right-[var(--workspace-controls-right)] z-50 mr-px flex h-[var(--workspace-topbar-height)] items-center gap-1 [-webkit-app-region:no-drag]",
+        "pointer-events-none fixed top-[var(--workspace-controls-top)] right-[var(--workspace-controls-right)] z-50 mr-px flex items-center gap-1.5 [-webkit-app-region:no-drag]",
+        rightPanelOpen
+          ? "h-[var(--workspace-topbar-height)]"
+          : "h-[max(var(--workspace-topbar-height),4.25rem)]",
         mobileSidebarSheetMounted && "hidden",
       )}
       data-workspace-titlebar-controls
