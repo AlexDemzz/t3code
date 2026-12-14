@@ -22,7 +22,7 @@ function Shell({
 }
 
 // The console docks to the bottom of the chat column: one hairline instead of a floating card,
-// so the prompt reads as part of the page rather than a layer above it.
+// so the prompt reads as part of the page rather than as a layer above it.
 function Host({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
