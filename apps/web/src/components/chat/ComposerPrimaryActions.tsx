@@ -43,6 +43,7 @@ interface ComposerPrimaryActionsProps {
   /** Footer controls (dictation) that always sit right before the primary button. */
   children?: ReactNode;
   compact: boolean;
+  docked?: boolean;
   canOperateThread: boolean;
   pendingAction: PendingActionState | null;
   isRunning: boolean;
@@ -102,7 +103,7 @@ const STOP_PENDING_MAX_MS = 10_000;
 const STOP_LANDED_CLICK_GUARD_MS = 500;
 
 const messageActionPillClassName =
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-message-action font-medium text-base text-message-action-foreground shadow-xs shadow-message-action/24 outline-none hover:bg-message-action-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-64 disabled:shadow-none sm:text-sm";
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-sm bg-message-action font-medium text-base text-message-action-foreground outline-none transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-message-action-hover active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-64 motion-reduce:transition-none motion-reduce:active:scale-100 sm:text-sm";
 
 const preventPointerFocus: PointerEventHandler<HTMLElement> = (event) => {
   event.preventDefault();
@@ -145,6 +146,7 @@ function StopGenerationButton({
   stopPhase,
   canOperateThread,
   insidePendingAction,
+  docked = false,
   stopShortcutLabel,
   preserveComposerFocusOnPointerDown,
   onStopRequested,
@@ -153,6 +155,7 @@ function StopGenerationButton({
   stopPhase: StopPhase;
   canOperateThread: boolean;
   insidePendingAction: boolean;
+  docked?: boolean;
   stopShortcutLabel: string | null;
   preserveComposerFocusOnPointerDown: boolean;
   onStopRequested: () => void;
@@ -166,8 +169,12 @@ function StopGenerationButton({
         <button
           type="button"
           className={cn(
-            "flex shrink-0 cursor-pointer items-center justify-center rounded-full bg-destructive/90 text-white shadow-xs shadow-destructive/24 inset-shadow-control-highlight transition-colors duration-150 hover:bg-destructive active:inset-shadow-control-pressed active:shadow-none disabled:cursor-default disabled:opacity-64 disabled:hover:bg-destructive/90 [&_svg]:pointer-events-none",
-            insidePendingAction ? "size-8 sm:size-7" : "size-8 sm:h-8 sm:w-8",
+            "flex shrink-0 cursor-pointer items-center justify-center bg-destructive/90 text-white transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-destructive active:scale-[0.97] disabled:cursor-default disabled:opacity-64 disabled:hover:bg-destructive/90 motion-reduce:transition-none motion-reduce:active:scale-100 [&_svg]:pointer-events-none",
+            docked && !insidePendingAction
+              ? "h-full min-h-[4.75rem] w-[4.75rem] rounded-none sm:w-[5.5rem]"
+              : insidePendingAction
+                ? "size-8 rounded-sm sm:size-7"
+                : "size-8 rounded-sm sm:h-8 sm:w-8",
           )}
           onPointerDown={preserveComposerFocusOnPointerDown ? preventPointerFocus : undefined}
           disabled={!canOperateThread || isStopDisabled}
@@ -187,7 +194,13 @@ function StopGenerationButton({
             : gt({ context: "verb, stops the running agent" })`Interrupt`
       }
     >
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+      <svg
+        width={docked && !insidePendingAction ? "16" : "12"}
+        height={docked && !insidePendingAction ? "16" : "12"}
+        viewBox="0 0 12 12"
+        fill="currentColor"
+        aria-hidden="true"
+      >
         <rect x="2" y="2" width="8" height="8" rx="1.5" />
       </svg>
     </SharedTooltipTrigger>
@@ -251,6 +264,7 @@ export function CollapsedComposerStopAction({
 export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
   children,
   compact,
+  docked = true,
   canOperateThread,
   pendingAction,
   isRunning,
@@ -308,6 +322,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
       stopPhase={stopPhase}
       canOperateThread={canOperateThread}
       insidePendingAction={insidePendingAction}
+      docked={docked}
       stopShortcutLabel={stopShortcutLabel}
       preserveComposerFocusOnPointerDown={preserveComposerFocusOnPointerDown}
       onStopRequested={() => setStopPhase("pending")}
@@ -327,7 +342,13 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
 
   if (pendingAction) {
     return (
-      <div className={cn("flex items-center justify-end", compact ? "gap-1.5" : "gap-2")}>
+      <div
+        className={cn(
+          "flex items-center justify-end",
+          compact ? "gap-1.5" : "gap-2",
+          docked && "px-3 py-2",
+        )}
+      >
         {pendingAction.questionIndex > 0 ? (
           compact ? (
             <Button
@@ -455,10 +476,13 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
     <button
       type={showResume ? "button" : "submit"}
       className={cn(
-        "relative isolate flex h-9 w-9 items-center justify-center overflow-hidden rounded-full shadow-xs transition-all duration-150 enabled:cursor-pointer enabled:inset-shadow-control-highlight hover:scale-105 active:inset-shadow-control-pressed active:shadow-none disabled:pointer-events-none disabled:shadow-none disabled:hover:scale-100 sm:h-8 sm:w-8 [&_svg]:pointer-events-none",
+        "relative isolate flex shrink-0 items-center justify-center overflow-hidden transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] enabled:cursor-pointer active:scale-[0.97] disabled:pointer-events-none motion-reduce:transition-none motion-reduce:active:scale-100 [&_svg]:pointer-events-none",
+        docked
+          ? "h-full min-h-[4.75rem] w-[4.75rem] rounded-none sm:w-[5.5rem]"
+          : "h-9 w-9 rounded-sm sm:h-8 sm:w-8",
         stageBackdropVariant
-          ? "bg-transparent text-white enabled:shadow-black/24 enabled:hover:brightness-110 disabled:opacity-64"
-          : "bg-message-action text-message-action-foreground enabled:shadow-message-action/24 hover:bg-message-action-hover disabled:bg-foreground/12 disabled:text-muted-foreground",
+          ? "bg-transparent text-white enabled:hover:brightness-110 disabled:opacity-64"
+          : "bg-message-action text-message-action-foreground hover:bg-message-action-hover disabled:bg-foreground/[0.04] disabled:text-muted-foreground/55",
       )}
       {...pointerFocusProps}
       onClick={(event) => {
@@ -486,15 +510,21 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
       {isBusyOrHeld ? (
         <Spinner size="sm" aria-hidden="true" />
       ) : showResume ? (
-        <PlayIcon className="size-4 fill-current" aria-hidden="true" />
+        <PlayIcon className={cn(docked ? "size-5" : "size-4", "fill-current")} aria-hidden="true" />
       ) : isEditingQueuedMessage ? (
-        <CheckIcon className="size-4" aria-hidden="true" />
+        <CheckIcon className={docked ? "size-5" : "size-4"} aria-hidden="true" />
       ) : isRunning && isQueuing ? (
-        <ListPlusIcon className="size-4" aria-hidden="true" />
+        <ListPlusIcon className={docked ? "size-5" : "size-4"} aria-hidden="true" />
       ) : isRunning ? (
-        <CornerUpRightIcon className="size-4" aria-hidden="true" />
+        <CornerUpRightIcon className={docked ? "size-5" : "size-4"} aria-hidden="true" />
       ) : (
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <svg
+          width={docked ? "18" : "14"}
+          height={docked ? "18" : "14"}
+          viewBox="0 0 14 14"
+          fill="none"
+          aria-hidden="true"
+        >
           <path
             d="M7 11.5V2.5M7 2.5L3 6.5M7 2.5L11 6.5"
             stroke="currentColor"
@@ -509,7 +539,9 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
 
   const submit = (
     <Tooltip key="submit">
-      <TooltipTrigger render={<span className="inline-flex" />}>{sendButton}</TooltipTrigger>
+      <TooltipTrigger render={<span className={docked ? "flex h-full items-stretch" : "inline-flex"} />}>
+        {sendButton}
+      </TooltipTrigger>
       <TooltipPopup>{submitTooltip}</TooltipPopup>
     </Tooltip>
   );
@@ -523,12 +555,18 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
   }
 
   return withStopButton(
-    <div data-chat-composer-compact-send="true" className="flex items-center gap-2">
+    <div
+      data-chat-composer-compact-send="true"
+      className={cn("flex items-center gap-2", docked && "h-full items-stretch gap-0")}
+    >
       <SharedTooltipTrigger
         render={
           <button
             type="button"
-            className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-(--control-radius) px-2 font-medium text-base text-foreground/80 tabular-nums outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 sm:text-sm aria-pressed:bg-accent/60 aria-pressed:text-foreground [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:text-muted-foreground"
+            className={cn(
+              "flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm px-2 font-medium text-base text-foreground/80 tabular-nums outline-none transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 motion-reduce:transition-none motion-reduce:active:scale-100 sm:text-sm aria-pressed:bg-accent/60 aria-pressed:text-foreground [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:text-muted-foreground",
+              docked && "mx-2 self-center",
+            )}
             {...pointerFocusProps}
             aria-pressed={!keepFullHistory}
             aria-label={gt`Compact ${{ tokens: compactTokens }} tokens of history before sending`}
