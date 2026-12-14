@@ -60,9 +60,9 @@ export function SidebarThreadHeader({
     : gt`New thread`;
 
   return (
-    <div className="isolate flex items-center gap-1">
-      <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70">
-        <SearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
+    <div className="isolate flex h-10 w-full items-center border-y border-sidebar-border/70 bg-transparent transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-within:border-b-foreground/45 focus-within:bg-foreground/[0.025] motion-reduce:transition-none">
+      <div className="flex h-full min-w-0 flex-1 items-center gap-2 px-3.5 text-[13px] text-sidebar-muted-foreground transition-[color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-within:text-sidebar-foreground motion-reduce:transition-none">
+        <SearchIcon className="size-3.5 shrink-0 text-sidebar-muted-foreground/75" />
         <SidebarInput
           ref={searchInputRef}
           nativeInput
@@ -81,7 +81,7 @@ export function SidebarThreadHeader({
               ? `sidebar-thread-search-result-${activeSearchResultIndex}`
               : undefined
           }
-          className="min-w-0 flex-1"
+          className="min-w-0 flex-1 [&_[data-slot=input]]:text-[13px] [&_[data-slot=input]]:font-normal"
         />
         {history.queries.length > 0 ? (
           <Menu>
@@ -126,7 +126,7 @@ export function SidebarThreadHeader({
           </Button>
         ) : null}
       </div>
-      <div className="flex shrink-0 items-center">
+      <div className="flex h-full shrink-0 items-center gap-0.5 border-l border-sidebar-border/60 px-1.5">
         {hasProjects ? projectScope : null}
         <SidebarHeaderIconButton
           label={gt`New thread`}
@@ -177,7 +177,10 @@ export function SidebarHeaderIconButton({
           type="button"
           aria-label={label}
           {...rest}
-          className={cn("relative size-7 shrink-0 not-pointer-fine:overflow-visible", className)}
+          className={cn(
+            "relative size-7 shrink-0 rounded-none transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 not-pointer-fine:overflow-visible",
+            className,
+          )}
         />
       }
       label={tooltip}

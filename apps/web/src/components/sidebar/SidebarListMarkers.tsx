@@ -130,15 +130,18 @@ export function SidebarSectionHeader(props: {
     <SortableSidebarMarker
       marker={props.marker}
       data-testid={`sidebar-${props.marker}`}
-      className={cn("relative mx-0.5 h-8", props.className)}
+      className={cn(
+        "relative mx-0 h-8 border-b border-sidebar-border/60 px-3.5 [&>button]:rounded-none [&>button]:px-0 [&>button]:font-mono [&>button]:text-[10px] [&>button]:font-medium [&>button]:uppercase [&>button]:tracking-[0.1em]",
+        props.className,
+      )}
     >
       <CollapsibleSectionHeader
         data-sidebar-row={`shelf:${shelf}`}
         onClick={props.toggle.onToggle}
         expanded={props.toggle.expanded}
-        tone={props.isDropTarget ? "accent" : props.dragging ? "emphasized" : "muted"}
+        tone={props.isDropTarget || props.dragging ? "emphasized" : "muted"}
         data-testid={`sidebar-${shelf}-shelf-toggle`}
-        accessory={<span className="font-normal tabular-nums">{props.count}</span>}
+        accessory={<span className="font-mono font-normal tabular-nums">{props.count}</span>}
       >
         {props.label}
       </CollapsibleSectionHeader>

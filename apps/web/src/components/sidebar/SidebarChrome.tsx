@@ -216,7 +216,12 @@ function SidebarUtilityItem({
     <SidebarMenuItem className="shrink-0">
       <SharedTooltipTrigger
         render={
-          <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
+          <SidebarMenuButton
+            aria-label={label}
+            className="size-7 rounded-none transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 [&>svg]:size-3.5"
+            onClick={onClick}
+            size="icon"
+          >
             {icon}
           </SidebarMenuButton>
         }
@@ -271,15 +276,25 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   };
 
   return (
-    <SidebarMenu className="flex-row items-center">
+    <SidebarMenu className="flex-row items-center gap-0.5">
       {isOnUtilityPage ? (
-        <SidebarMenuItem className="min-w-0 flex-1">
-          <SidebarMenuButton onClick={handleBackClick}>
-            <ArrowLeftIcon />
-            <span>
-              <T>Back</T>
-            </span>
-          </SidebarMenuButton>
+        <SidebarMenuItem className="shrink-0">
+          <SharedTooltipTrigger
+            render={
+              <SidebarMenuButton
+                aria-label={gt`Back`}
+                className="size-7 rounded-none transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 [&>svg]:size-3.5"
+                onClick={handleBackClick}
+                size="icon"
+              >
+                <ArrowLeftIcon />
+                <span className="sr-only">
+                  <T>Back</T>
+                </span>
+              </SidebarMenuButton>
+            }
+            label={gt`Back`}
+          />
         </SidebarMenuItem>
       ) : (
         <>
@@ -319,7 +334,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
 
 export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
   return (
-    <SidebarFooter>
+    <SidebarFooter className="gap-1.5 border-t border-sidebar-border/70 px-2.5 py-1.5">
       {/* Half the footer's gap: the icon buttons below already have space above their icons. */}
       <div className="-mb-1 flex flex-col gap-2 empty:hidden">
         <SidebarHostPressureWarning />
