@@ -453,7 +453,7 @@ export function UsageRow({
             {fill > 0 ? (
               <span
                 className={cn(
-                  "absolute inset-y-0 left-0 transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none forced-colors:bg-[Highlight]",
+                  "absolute inset-0 origin-left transition-[transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none forced-colors:bg-[Highlight]",
                   tone === "error"
                     ? "bg-error"
                     : tone === "warning"
@@ -462,7 +462,8 @@ export function UsageRow({
                         ? "bg-muted-foreground/85"
                         : "bg-foreground/85",
                 )}
-                style={{ width: `max(${fill}%, 4px)` }}
+                // Scaling instead of resizing keeps the fill on the compositor.
+                style={{ transform: `scaleX(${Math.max(fill, 2) / 100})` }}
               />
             ) : null}
             {tick !== null ? (
