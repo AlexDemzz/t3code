@@ -1,6 +1,7 @@
 import { CollapsibleSectionHeader } from "../ui/collapsible-section-header";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useGT } from "gt-react";
 import { type ReactNode, useLayoutEffect } from "react";
 import { cn } from "~/lib/utils";
 import {
@@ -9,6 +10,34 @@ import {
   type SidebarListMarker,
 } from "../Sidebar.logic";
 import { SIDEBAR_SORTABLE_DRAG_DISABLED } from "./SidebarThreadRow";
+import type { SidebarBoardBucket } from "./sidebarBoard";
+
+/** A count in a pill, shared by the board's sections and the shelves below them. */
+const SECTION_COUNT_CLASS_NAME =
+  "min-w-5 rounded-full bg-sidebar-row-hover px-1.5 py-px text-center text-2xs font-medium tabular-nums text-sidebar-muted-foreground";
+
+/**
+ * A status section of the board, above the active threads in it. It only labels them: the
+ * section follows each thread's status, so nothing drops onto it.
+ */
+export function SidebarBoardSectionHeader(props: { bucket: SidebarBoardBucket; count: number }) {
+  const gt = useGT();
+  const label = {
+    attention: gt({ context: "sidebar section: threads waiting on the user" })`Needs you`,
+    working: gt({ context: "sidebar section: threads an agent is running" })`Working`,
+    done: gt({ context: "sidebar section: finished threads not yet read" })`Done`,
+    idle: gt({ context: "sidebar section: read threads with nothing running" })`Idle`,
+  }[props.bucket];
+  return (
+    <li
+      data-testid={`sidebar-board-section-${props.bucket}`}
+      className="mt-3 flex h-7 list-none items-center gap-2 px-2 first:mt-0"
+    >
+      <h3 className="min-w-0 truncate text-sm font-semibold text-sidebar-foreground">{label}</h3>
+      <span className={SECTION_COUNT_CLASS_NAME}>{props.count}</span>
+    </li>
+  );
+}
 
 function SortableSidebarMarker(props: {
   marker: SidebarListMarker;
@@ -138,7 +167,7 @@ export function SidebarSectionHeader(props: {
         expanded={props.toggle.expanded}
         tone={props.isDropTarget ? "accent" : props.dragging ? "emphasized" : "muted"}
         data-testid={`sidebar-${shelf}-shelf-toggle`}
-        accessory={<span className="font-normal tabular-nums">{props.count}</span>}
+        accessory={<span className={SECTION_COUNT_CLASS_NAME}>{props.count}</span>}
       >
         {props.label}
       </CollapsibleSectionHeader>

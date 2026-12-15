@@ -128,6 +128,11 @@ import {
 } from "../sidebarProjectGrouping";
 import { resolveProjectExpanded, useUiStateStore } from "../uiStateStore";
 import {
+  orderBySidebarBoardBucket,
+  sidebarBoardBucket,
+  type SidebarBoardBucket,
+} from "./sidebar/sidebarBoard";
+import {
   getThreadKeysToDeselectAfterDelete,
   useThreadSelectionStore,
 } from "../threadSelectionStore";
@@ -186,7 +191,10 @@ import {
   resolveThreadRouteTarget,
 } from "../threadRoutes";
 import type { SidebarThreadSummary } from "../types";
-import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
+import {
+  resolveExpandedSidebarRowLayout,
+  resolveSidebarRowLayout,
+} from "./sidebar/sidebarRowLayout";
 import { cn } from "~/lib/utils";
 import {
   buildDraftActionMenuItems,
@@ -227,6 +235,7 @@ import {
   useThreadJumpHintsVisible,
   type SidebarListItem,
   type SidebarSection,
+  resolveThreadLastVisitedAt,
 } from "./Sidebar.logic";
 import {
   createSidebarCollisionDetection,
@@ -298,6 +307,7 @@ import {
 } from "./sidebar/SidebarProjectFolderHeader";
 import {
   SidebarDragBoundary,
+  SidebarBoardSectionHeader,
   SidebarSectionHeader,
   SidebarSectionPlaceholder,
 } from "./sidebar/SidebarListMarkers";
@@ -550,8 +560,31 @@ function useSidebarThreads(input: {
     clockKey: `${nowMinute}:${snoozeWakeClock}:${inboxReturnsVersion}`,
   });
 
-  const { pinnedThreads, activeThreads, workingThreads, snoozedThreads, settledThreads } =
-    partition;
+  const {
+    pinnedThreads,
+    activeThreads: unsortedActiveThreads,
+    workingThreads,
+    snoozedThreads,
+    settledThreads,
+  } = partition;
+  // The board sorts active threads into status sections; project folders keep their own order.
+  const localLastVisitedAtById = useUiStateStore((store) => store.threadLastVisitedAtById);
+  const board =
+    folderGroups === null
+      ? orderBySidebarBoardBucket(
+          unsortedActiveThreads,
+          (thread) =>
+            sidebarBoardBucket({
+              ...thread,
+              lastVisitedAt: resolveThreadLastVisitedAt(
+                thread.lastVisitedAt,
+                localLastVisitedAtById[threadShellKey(thread)],
+              ),
+            }),
+          (thread) => thread.group?.id,
+        )
+      : null;
+  const activeThreads = board?.ordered ?? unsortedActiveThreads;
   // Older settled threads load in pages; the shelf lists them only as far as they are loaded.
   const olderSettledShelf = useOlderSettledShelf({
     scopes: resolveOlderSettledScopes({
@@ -630,6 +663,12 @@ function useSidebarThreads(input: {
   }
   return {
     ...partition,
+    activeThreads,
+    boardBucketByKey: new Map(
+      [...(board?.bucketOf ?? [])].map(
+        ([thread, bucket]) => [threadShellKey(thread), bucket] as const,
+      ),
+    ),
     threads,
     searchableThreads: [
       ...pinnedThreads,
@@ -1244,6 +1283,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     setDepartingThreadKey((current) => (current === threadKey ? null : current));
   const showProjectEnvironments = projectGroupsSpanEnvironments(projectGroups);
   const rowLayout = resolveSidebarRowLayout(storedRowLayout);
+  const expandedRowLayout = resolveExpandedSidebarRowLayout(storedRowLayout);
   const scopedProjectGroups = revealWidensScope ? [] : chosenProjectGroups;
   const scopedProjectRefs = scopedProjectGroups.flatMap((project) => project.memberProjectRefs);
   const scopedProjectKeys = revealWidensScope ? null : chosenScopeProjectKeys;
@@ -1380,6 +1420,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     activeKeys,
     pinnedKeysById,
     activeKeysById,
+    boardBucketByKey,
   } = useSidebarThreads({
     projectScopeKey,
     scopedProjectKeys,
@@ -3450,6 +3491,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     threadByKey,
   ]);
 
+  const boardSectionCounts = new Map<SidebarBoardBucket, number>();
+  for (const bucket of boardBucketByKey.values()) {
+    boardSectionCounts.set(bucket, (boardSectionCounts.get(bucket) ?? 0) + 1);
+  }
   const showJumpHints = useThreadJumpHintsVisible(keybindings, routeThreadRef);
   const draftJumpLabelById = showJumpHints
     ? new Map(
@@ -3704,7 +3749,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   // controls.
                   role="presentation"
                   className={cn(
-                    "relative flex flex-col gap-px",
+                    // Board blocks stand apart; the gap keeps each row's measured height its own.
+                    "relative flex flex-col gap-1",
                     sidebarListItems.length > 0 && "flex-1",
                     actionSweep !== null && "**:pointer-events-none",
                     // Projected rows (two boundary labels, two hints) extend the scroll range; a range that
@@ -3764,7 +3810,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               : null
                           }
                           activeGroup={outline?.active}
-                          layout={rowLayout}
+                          layout={routeRowThreadKey === threadKey ? expandedRowLayout : rowLayout}
+                          statusShownBySection={
+                            section === "active" &&
+                            (boardBucketByKey.get(threadKey) === "done" ||
+                              boardBucketByKey.get(threadKey) === "working")
+                          }
                           section={section}
                           navigationParent={
                             outline?.id ??
@@ -3869,10 +3920,29 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         onDraftContextMenu={handleDraftContextMenu}
                       />,
                     ];
+                    // Active rows arrive sorted by section; a heading opens each section.
+                    let boardSection: SidebarBoardBucket | null = null;
+                    const openBoardSection = (threadKey: string | undefined) => {
+                      const bucket =
+                        threadKey === undefined ? undefined : boardBucketByKey.get(threadKey);
+                      if (bucket === undefined || bucket === boardSection) return;
+                      boardSection = bucket;
+                      items.push(
+                        <SidebarBoardSectionHeader
+                          key={`board-section:${bucket}`}
+                          bucket={bucket}
+                          count={boardSectionCounts.get(bucket) ?? 0}
+                        />,
+                      );
+                    };
                     for (const item of sidebarListItems) {
                       if (item.kind === "group") {
                         const outline = groupOutlines.get(item.key);
                         if (!outline) continue;
+                        if (item.section === "active") {
+                          const [firstMember] = outline.members;
+                          openBoardSection(firstMember ? threadShellKey(firstMember) : undefined);
+                        }
                         const pinTargets = groupPinTargets(outline);
                         items.push(
                           <SidebarThreadGroup
@@ -3957,8 +4027,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       if (item.kind === "thread") {
                         // Folders draw active rows in their own place below.
                         if (projectFolders !== null && item.section === "active") continue;
-                        if (!item.hidden)
+                        if (!item.hidden) {
+                          if (item.section === "active") openBoardSection(item.key);
                           items.push(renderThreadRow(threadByKey.get(item.key)!, item.section));
+                        }
                         continue;
                       }
                       if (projectFolders !== null && item.marker === "active-placeholder") {

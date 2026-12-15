@@ -1,0 +1,5 @@
+{
+  "title": "Status board sidebar",
+  "description": "The thread sidebar as a status board: active threads sorted into Needs you, Working, Done and Idle sections, each headed by its count. Threads are outlined blocks whose titles may wrap, and the open thread expands with its machine, branch and pull request. Monochrome, so any theme colors it.",
+  "slug": "status-board-sidebar"
+}

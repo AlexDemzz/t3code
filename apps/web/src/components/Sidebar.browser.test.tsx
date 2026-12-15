@@ -25,6 +25,7 @@ import {
   ThreadId,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
+import { resolveSidebarRowLayout as resolveStockRowLayout } from "@t3tools/client-runtime/thread-row-layout";
 import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
 import { isMacPlatform } from "@t3tools/shared/keybindings";
 import { AsyncResult } from "effect/reactivity";
@@ -799,11 +800,35 @@ function overflowingParts(card: HTMLElement) {
   });
 }
 
+/**
+ * A layout spelled out in full against the stock card, so a case reads the same whatever this
+ * build's own default is: items it does not mention take their stock line.
+ */
+function stockStoredLayout(layout: Record<string, readonly string[]>) {
+  const resolved = resolveStockRowLayout(layout);
+  const lines = (["top", "middle", "bottom", "hidden"] as const).map(
+    (line) =>
+      [
+        line,
+        resolved[line].map((token) => (token.form ? `${token.id}:${token.form}` : token.id)),
+      ] as const,
+  );
+  return { ...Object.fromEntries(lines), keep: [...resolved.keepLines] };
+}
+
 describe("sidebar thread card layout", () => {
   const states = ["plain", "long", "linked", "working", "pinned"] as const;
   const RUNNING_TERMINALS = ["term-1"];
   // Heights per thread state, in the order above, including the li's py-0.5.
   it.each([
+    // This build's own default, left unsaved.
+    {
+      name: "variant default",
+      layout: {},
+      variantDefault: true,
+      heights: [64, 84, 82, 64, 64],
+      reserved: [64, 64, 82, 64, 64],
+    },
     { name: "default", layout: {}, heights: [82, 82, 82, 82, 82] },
     // Heights are measured back at the 16px default, so the card must scale with its contents.
     {
@@ -985,6 +1010,10 @@ describe("sidebar thread card layout", () => {
     },
   ])("$name: every card fits the height it reserves", async (row) => {
     const { layout, heights } = row;
+    const storedLayout = "variantDefault" in row ? layout : stockStoredLayout(layout);
+    const effectiveLayout = resolveSidebarRowLayout(storedLayout);
+    const layoutPlaces = (line: "top" | "middle" | "bottom", id: string) =>
+      effectiveLayout[line].some((token) => token.id === id);
     const environments = "environments" in row ? row.environments : 1;
     const scale = ("fontSize" in row ? row.fontSize : 16) / 16;
     await using _viewport = await useDesktopViewport();
@@ -1001,7 +1030,7 @@ describe("sidebar thread card layout", () => {
     stack.defer(() => style.remove());
     const previousSettings = getClientSettings();
     stack.defer(() => __setClientSettingsForTests(previousSettings));
-    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sidebarRowLayout: layout });
+    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sidebarRowLayout: storedLayout });
     const shortProject = project("web");
     const longName = "a-project-name-long-enough-to-crowd-any-line-it-is-placed-on";
     const remoteId = EnvironmentId.make("remote");
@@ -1111,7 +1140,7 @@ describe("sidebar thread card layout", () => {
     for (const state of states) {
       await expect.element(screen.getByText(thread(state).title).first()).toBeVisible();
     }
-    if (!("hidden" in layout && layout.hidden.includes("pullRequest"))) {
+    if (!effectiveLayout.hidden.some((token) => token.id === "pullRequest")) {
       await expect.element(screen.getByRole("link", { name: /PR #4242/ })).toBeInTheDocument();
     }
     for (const [index, state] of states.entries()) {
@@ -1154,17 +1183,14 @@ describe("sidebar thread card layout", () => {
           );
         }
       }
-      if ("top" in layout && layout.top.at(-1) === "time") {
+      if (effectiveLayout.top.at(-1)?.id === "time") {
         const inlineTime = card.querySelector(":scope > div:first-child > .tabular-nums");
         expect(inlineTime, `${state}: time outside the status slot`).toBeNull();
       }
       if (state === "working") {
         // The status takes the time's place: on its line, or the top line when the time is hidden.
         const timeLine =
-          (["middle", "bottom"] as const).find(
-            (line) =>
-              line in layout && (layout as Record<string, string[]>)[line]!.includes("time"),
-          ) ?? "top";
+          (["middle", "bottom"] as const).find((line) => layoutPlaces(line, "time")) ?? "top";
         const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
         let working: Node | null = null;
         while (working === null && walker.nextNode()) {
@@ -1177,9 +1203,8 @@ describe("sidebar thread card layout", () => {
         );
       }
       // The environment shows wherever the layout places it, as on main, even with one machine.
-      const resolved = resolveSidebarRowLayout(layout);
       const placesEnvironment = (["top", "middle", "bottom"] as const).some((line) =>
-        resolved[line].some((token) => token.id === "environment"),
+        layoutPlaces(line, "environment"),
       );
       const environmentLabel = state === "long" && environments === 2 ? remoteLabel : "This Mac";
       const showsEnvironment =
@@ -1199,7 +1224,10 @@ describe("sidebar thread card layout", () => {
     using stack = new DisposableStack();
     const previousSettings = getClientSettings();
     stack.defer(() => __setClientSettingsForTests(previousSettings));
-    __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
+    __setClientSettingsForTests({
+      ...DEFAULT_CLIENT_SETTINGS,
+      sidebarRowLayout: stockStoredLayout({}),
+    });
     const proj = project("t3code");
     const workingWithSubagents = makeThreadFixture({
       environmentId: proj.environmentId,
