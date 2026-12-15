@@ -36,14 +36,15 @@ export function sidebarFolderRowId(projectKey: string) {
 }
 
 /**
- * A project folder in the boring sidebar. It reads like a shelf header: a trailing
- * count and chevron, with the count only while closed and a status dot whenever hidden
- * threads need you.
+ * A project's band in the ledger. It stays pinned to the top of the list while its threads scroll
+ * under it, and always counts them, with a status dot whenever hidden threads need you.
  */
 export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHeader(props: {
   group: SidebarProjectSnapshot;
   collapsed: boolean;
   hiddenThreads: readonly EnvironmentThreadShell[];
+  /** Every active thread in the folder, listed or not. */
+  threadCount: number;
   onToggle: (group: SidebarProjectSnapshot) => void;
   onNewThread: (group: SidebarProjectSnapshot) => void;
   onContextMenu: (
@@ -71,11 +72,11 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         })),
       )
     : null;
-  const hasCount = collapsed && hiddenThreads.length > 0;
+  const hasCount = props.threadCount > 0;
   return (
     <li
       data-testid="sidebar-project-folder"
-      className="group/project-folder relative mt-2 list-none first:mt-0"
+      className="group/project-folder sticky top-0 z-[2] mt-2 list-none bg-sidebar first:mt-0"
     >
       <button
         type="button"
@@ -91,15 +92,17 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
             contextMenuSourceOf(event),
           );
         }}
-        className="flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-(--control-radius) px-(--sidebar-row-content-inset) text-left outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-thread-move-over:bg-sidebar-row-hover data-thread-move-over:ring-1 data-thread-move-over:ring-inset data-thread-move-over:ring-primary/70"
+        className="flex h-7 w-full cursor-pointer items-center gap-2.5 rounded-sm border-b border-sidebar-border bg-sidebar-row-hover/50 px-2.5 text-left outline-none transition-[background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-sidebar-row-hover motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-thread-move-over:bg-sidebar-row-hover data-thread-move-over:ring-1 data-thread-move-over:ring-inset data-thread-move-over:ring-primary/70"
       >
-        <ProjectFavicon
-          project={group}
-          fallbackProjects={groupIconFallbacks(group.memberProjects, group)}
-          className="size-4 shrink-0"
-        />
+        <span className="flex w-4 shrink-0 justify-center">
+          <ProjectFavicon
+            project={group}
+            fallbackProjects={groupIconFallbacks(group.memberProjects, group)}
+            className="size-3.5"
+          />
+        </span>
         <span
-          className="min-w-0 flex-1 truncate text-sm font-medium text-sidebar-foreground/90"
+          className="min-w-0 flex-1 truncate text-xs font-semibold text-sidebar-foreground"
           dir={textDirection(group.displayName)}
         >
           {group.displayName}
@@ -119,14 +122,14 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         >
           {hasCount ? (
             <span className="text-xs tabular-nums text-sidebar-muted-foreground group-hover/project-folder:invisible group-has-[[data-sidebar-action-for]:focus]/project-folder:invisible pointer-coarse:invisible">
-              {hiddenThreads.length}
+              {props.threadCount}
             </span>
           ) : null}
         </span>
         <ChevronDownIcon
           aria-hidden
           className={cn(
-            "size-3 shrink-0 text-sidebar-muted-foreground transition-transform",
+            "size-3 shrink-0 text-sidebar-muted-foreground transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
             collapsed && "-rotate-90",
           )}
         />

@@ -1008,6 +1008,16 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         }
       : runStatus;
   const isWokeStatus = topStatus?.icon === "woke";
+  // The ledger's first column: the status glyph, or a quiet dot for a thread with nothing new.
+  const ledgerStatusGlyph = (
+    <span aria-hidden className="flex w-4 shrink-0 items-center justify-center">
+      {topStatus ? (
+        <TopStatusIcon icon={topStatus.icon} className={cn("size-3.5", topStatus.className)} />
+      ) : (
+        <span className="size-1.5 rounded-full bg-sidebar-muted-foreground/40" />
+      )}
+    </span>
+  );
 
   const branchMismatch = resolveLocalCheckoutBranchMismatch({
     effectiveEnvMode: thread.worktreePath === null ? "local" : "worktree",
@@ -1270,7 +1280,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     <span
       ref={isRegeneratingTitle ? observeVisibleAnimation : undefined}
       className={cn(
-        "min-w-0 text-start text-sm transition-opacity motion-reduce:transition-none",
+        "min-w-0 text-start transition-opacity motion-reduce:transition-none",
+        variant === "card" ? "text-sm" : "text-[13px]",
         sidebarRowItemFlexClassName({ id: "title", form: null, key: "title" }, titleStretches),
         shouldRecede ? "font-normal" : "font-medium",
         isRegeneratingTitle
@@ -1739,6 +1750,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         "mt-0.5 flex min-h-4 min-w-0 items-center gap-1.5 overflow-x-clip text-secondary-label text-xs",
         // Clipped across only: the line can be shorter than the badge's reach below the icon.
         LINE_BADGE_ROOM_CLASS_NAME,
+        // Ledger lines start their details under the title, past the status column.
+        inFolderVariant && variant !== "outline" && "ps-6.5",
         titleLine === "bottom" &&
           !inFolderVariant &&
           (titleWraps ? (titleGrows ? "min-h-5 items-start" : "h-10 items-start") : "h-5"),
@@ -1838,10 +1851,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 rowSurfaceClassName,
                 outline && skipOffscreenClassName,
                 multiline
-                  ? "flex flex-col justify-center px-2.5 py-1.5"
-                  : "flex h-9 items-center gap-2.5 px-2.5",
-                // Lines titles up with the folder name, past its chevron and icon.
-                outline ? "ps-3" : inFolder && "ps-9",
+                  ? "flex flex-col justify-center px-2.5 py-1"
+                  : "flex h-7 items-center gap-2.5 px-2.5",
+                outline && "ps-3",
+                // Ledger lines are square cells; the open thread reads by its fill alone.
+                !outline && "rounded-sm",
               )}
               onClick={handleClick}
               onPointerEnter={intentPrefetch.onPointerEnter}
@@ -1855,10 +1869,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         >
           {/* `contents` keeps one-line rows a single flex row. */}
           <div className={multiline ? "flex h-6 min-w-0 items-center gap-2.5" : "contents"}>
-            {inFolder ? null : (
+            {inFolder ? (
+              !outline && ledgerStatusGlyph
+            ) : (
               <span
                 className={cn(
-                  "flex shrink-0 items-center transition-opacity",
+                  "flex w-4 shrink-0 items-center justify-center transition-opacity",
                   (!props.isActive || variantAction === "unsettle") &&
                     DIMMED_PROJECT_ICON_CLASS_NAME,
                 )}
@@ -1867,7 +1883,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                   <ProjectFavicon
                     project={props.project}
                     fallbackProjects={projectIconFallbacks}
-                    className="size-4"
+                    className="size-3.5"
                   />
                 ) : null}
               </span>
@@ -1898,7 +1914,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               <span
                 className={cn(
                   "relative ml-auto flex h-6 shrink-0 items-center justify-end",
-                  !outline && "min-w-8",
+                  !outline && "min-w-10",
                   props.sweepAction !== null && "hidden",
                   jumpHintLabel && JUMP_HINT_SLOT_CLASS_NAME,
                 )}
@@ -1949,8 +1965,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         </>
                       }
                     />
-                  ) : inFolder && topStatus ? (
-                    // Folder rows have no status line, so the status takes the time slot.
+                  ) : outline && topStatus ? (
                     // Outline rows keep the room for the title and show the icon alone.
                     <span
                       className={cn(
