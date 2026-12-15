@@ -1,6 +1,48 @@
-import type { SidebarRowToken } from "@t3tools/client-runtime/thread-row-layout";
+import {
+  isDefaultSidebarRowLayout as isDefaultLayoutFor,
+  resolveSidebarRowLayout as resolveLayoutFor,
+  storedSidebarRowLayout as storedLayoutFor,
+  type SidebarRowLayout,
+  type SidebarRowToken,
+  type StoredSidebarRowLayout,
+} from "@t3tools/client-runtime/thread-row-layout";
 
 export * from "@t3tools/client-runtime/thread-row-layout";
+
+type DefaultStoredLayout = NonNullable<Parameters<typeof resolveLayoutFor>[1]>;
+
+/**
+ * The project rail names the project, so a card keeps only its title and its time or status.
+ * Everything else starts hidden and stays one drag away in the layout editor.
+ */
+const RAIL_DEFAULT_STORED_LAYOUT: DefaultStoredLayout = {
+  top: ["title", "time"],
+  middle: [],
+  bottom: [],
+  hidden: [
+    "projectIcon",
+    "projectName",
+    "environment:wide",
+    "branch:wide",
+    "terminals",
+    "subagents",
+    "pullRequest",
+    "issues",
+    "agents",
+  ],
+};
+
+// These shadow the star export above, so the sidebar, the layout editor and its reset agree.
+export const resolveSidebarRowLayout = (stored: StoredSidebarRowLayout): SidebarRowLayout =>
+  resolveLayoutFor(stored, RAIL_DEFAULT_STORED_LAYOUT);
+
+export const DEFAULT_SIDEBAR_ROW_LAYOUT = resolveSidebarRowLayout({});
+
+export const isDefaultSidebarRowLayout = (layout: SidebarRowLayout): boolean =>
+  isDefaultLayoutFor(layout, RAIL_DEFAULT_STORED_LAYOUT);
+
+export const storedSidebarRowLayout = (layout: SidebarRowLayout): StoredSidebarRowLayout =>
+  storedLayoutFor(layout, RAIL_DEFAULT_STORED_LAYOUT);
 
 const SHARED_TEXT_CLASS_NAME = "min-w-0 max-w-max basis-0 grow-[100]";
 

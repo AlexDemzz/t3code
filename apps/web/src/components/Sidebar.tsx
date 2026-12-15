@@ -269,6 +269,8 @@ import {
   useSidebarOutlines,
 } from "./sidebar/SidebarThreadGroup";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
+import { SidebarProjectRail } from "./sidebar/SidebarProjectRail";
+import { textDirection } from "~/textDirection";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
@@ -3501,14 +3503,41 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       ? shortcutLabelForCommand(keybindings, "chat.newLocal")
       : undefined);
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
+  const [onlyScopedProject] = scopedProjectGroups;
+  const scopeHeading =
+    scopedProjectGroups.length > 1
+      ? gt`${{ count: scopedProjectGroups.length }} projects`
+      : (onlyScopedProject?.displayName ?? gt`All projects`);
   return (
-    <SidebarFolderDrop>
+    // The rail spans the rows under the title; the search, list and footer fill the column beside it.
+    <SidebarFolderDrop className="grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,1fr)_auto] [&>*]:col-start-2 [&>*:first-child]:col-span-2 [&>*:first-child]:col-start-1">
       <SidebarChromeHeader isElectron={isElectron} />
+      <SidebarProjectRail
+        className="col-start-1! row-span-3"
+        groups={scopeGroups}
+        scopeKeys={projectScopeKeys}
+        threads={threads}
+        onSetScopeKeys={setProjectScopeKeys}
+        onToggleScopeKey={toggleProjectScopeKey}
+        onAddProject={openAddProjectCommandPalette}
+        onContextMenu={handleProjectFolderContextMenu}
+      />
       <SidebarContent
         ref={sidebarContentRef}
         className="min-h-full"
         fixedHeader={
           <SidebarGroup className="z-[1]">
+            <div className="flex h-8 min-w-0 items-baseline gap-2 px-2 pt-1">
+              <h2
+                className="min-w-0 truncate text-[15px] font-semibold tracking-tight text-sidebar-foreground"
+                dir={textDirection(scopeHeading)}
+              >
+                {scopeHeading}
+              </h2>
+              <span className="shrink-0 text-xs tabular-nums text-sidebar-muted-foreground">
+                {pinnedThreads.length + activeThreads.length + workingThreads.length}
+              </span>
+            </div>
             <SidebarThreadHeader
               hasProjects={projectGroups.length > 0}
               projectScope={
