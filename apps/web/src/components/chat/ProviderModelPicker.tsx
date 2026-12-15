@@ -487,10 +487,10 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
         touchBackdrop
       >
         {docked ? (
-          <div className="flex max-h-(--available-height) w-112 max-w-(--available-width) flex-col">
+          <div className="flex max-h-(--available-height) w-120 max-w-(--available-width) flex-col">
             {/* One fixed height, so switching tabs never resizes the popup. Short windows shrink
                 it and keep the footer. */}
-            <div className="flex h-80 min-h-0 max-sm:h-72">{picker}</div>
+            <div className="flex h-88 min-h-0 max-sm:h-76">{picker}</div>
             <div
               className="contents"
               onKeyDown={(event) => {

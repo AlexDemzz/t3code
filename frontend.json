@@ -1,4 +1,5 @@
 {
-  "title": "Orca model picker",
-  "description": "The composer's model picker laid out like Orca's: full-width search, a provider rail, plain model rows and a footer with a stepped effort slider, Ultracode and Fast. Favorites, shortcuts and permissions stay."
+  "title": "Tabbed model picker",
+  "description": "The composer's model picker with providers as labeled tabs under a full-width search: an icon and a name per tab on a sliding underline, the model list at full width below, and effort, service tier and access in the footer. Monochrome, so any theme colors it.",
+  "slug": "tabbed-model-picker"
 }
