@@ -47,7 +47,7 @@ function describeUnavailableInstance(
 const PICKER_TOOLTIP_SIDE = "left" as const;
 const PICKER_TOOLTIP_SIDE_OFFSET = 8;
 const RAIL_BUTTON_CLASS_NAME =
-  "relative isolate flex w-full cursor-pointer aspect-square items-center justify-center rounded-md transition-colors hover:bg-foreground/10 focus-visible:bg-foreground/10 focus-visible:outline-none";
+  "relative isolate flex w-full cursor-pointer aspect-square items-center justify-center rounded-md transition-colors hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2 in-data-tile:aria-pressed:bg-foreground/10 in-data-tile:aria-pressed:ring-1 in-data-tile:aria-pressed:ring-inset in-data-tile:aria-pressed:ring-foreground/50 forced-colors:in-data-tile:aria-pressed:border-2";
 
 const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
   entry: ProviderInstanceEntry;
@@ -144,6 +144,8 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
   onFocusSearch: () => void;
   instanceEntries: ReadonlyArray<ProviderInstanceEntry>;
   showFavorites?: boolean;
+  /** Marks the selected provider with a filled tile instead of the sliding bar. */
+  tile?: boolean;
   disabledInstanceIds?: ReadonlySet<ProviderInstanceId>;
   selectableUnavailableInstanceIds?: ReadonlySet<ProviderInstanceId>;
   getDisabledInstanceTooltip?: (entry: ProviderInstanceEntry) => string;
@@ -158,7 +160,7 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the selected provider item's DOM offset to position the selection indicator
   useLayoutEffect(() => {
     const content = sidebarContentRef.current;
-    if (!content) {
+    if (!content || props.tile) {
       return;
     }
     const selectedItem = Array.from(
@@ -173,12 +175,14 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
     // Adding, removing or reordering providers moves the selected item, so the indicator re-measures.
     props.instanceEntries,
     props.selectedInstanceId,
+    props.tile,
     showFavorites,
   ]);
 
   return (
     <Toolbar.Root
       className="flex w-11 shrink-0 flex-col overflow-hidden bg-muted/30"
+      data-tile={props.tile || undefined}
       data-model-picker-sidebar="true"
       aria-label={m(msg("Providers"))}
       orientation="vertical"
@@ -193,7 +197,7 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
     >
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div ref={sidebarContentRef} className="relative flex min-h-full flex-col gap-1 p-1">
-          {selectedIndicatorTop !== null ? (
+          {selectedIndicatorTop !== null && !props.tile ? (
             <div
               data-model-picker-selected-indicator="true"
               className="pointer-events-none absolute right-1 z-10 h-5 w-0.75 rounded-full bg-primary transition-[top] duration-200 ease-out forced-colors:bg-[Highlight] motion-reduce:transition-none"

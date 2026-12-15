@@ -8,7 +8,6 @@ import {
 import { RegistryContext } from "@effect/atom-react";
 import { T, useGT, plural, part } from "gt-react";
 import {
-  createContext,
   memo,
   type ReactNode,
   useContext,
@@ -85,9 +84,6 @@ function lockBackgroundScroll(popup: HTMLElement | null) {
   };
 }
 
-/** What a docked effort column needs from its picker: the model it serves. */
-export const DockedPickerContext = createContext<{ modelLabel: string }>({ modelLabel: "" });
-
 export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   environmentId: EnvironmentId | null;
   workspaceCwd?: string | null;
@@ -125,10 +121,9 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   /** Composer shortcuts this trigger answers besides the picker's own. */
   triggerShortcuts?: string;
   /**
-   * Docks an effort column beside the list and a footer under both. The popup then stays open
-   * until Escape or an outside press, and picking a model moves focus to its levels.
+   * Docks a footer under the search and list, holding the model's effort and speed. The popup then
+   * stays open until Escape or an outside press, and picking a model moves focus to its effort.
    */
-  effortColumn?: ReactNode;
   footer?: ReactNode;
 }) {
   const composerFloatingLayerProps = useComposerMenuProps();
@@ -157,7 +152,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   // Touch opens on the popup itself so the on-screen keyboard stays down until the search is tapped.
   const isCoarsePointer = useMediaQuery({ pointer: "coarse" });
   const size = props.size ?? "sm";
-  const docked = props.effortColumn !== undefined;
+  const docked = props.footer !== undefined;
 
   const activeEntry =
     props.instanceEntries.find((entry) => entry.instanceId === props.activeInstanceId) ?? null;
@@ -196,7 +191,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
 
   /**
    * Focuses the selected reasoning level, else the first level. With `rows: "any"` it falls back
-   * to the column's first enabled option. False when nothing took focus.
+   * to the footer's first enabled control. False when nothing took focus.
    */
   const focusEffort = (rows: "levels" | "any") => {
     const column = popupRef.current?.querySelector("[data-model-picker-effort]");
@@ -231,7 +226,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
       setIsMenuOpen(false);
       return;
     }
-    // The column renders the new model's levels on commit.
+    // The footer renders the new model's effort on commit.
     window.requestAnimationFrame(() => focusEffort("levels"));
   };
 
@@ -491,30 +486,33 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
         padding="none"
         touchBackdrop
       >
-        {props.effortColumn ? (
-          <DockedPickerContext value={{ modelLabel: triggerTitle }}>
-            <div className="flex max-h-(--available-height) flex-col">
-              {/* One fixed height, so a model with more options never resizes the popup. Short
-                  windows shrink it and keep the footer. */}
-              <div className="flex h-86.5 min-h-0 max-sm:h-auto max-sm:flex-col">
-                {picker}
-                <div
-                  data-model-picker-effort
-                  className="flex min-h-0 w-48 flex-col sm:shrink-0 border-l border-border/70 bg-muted/40 max-sm:h-64 max-sm:w-full max-sm:border-t max-sm:border-l-0"
-                  onKeyDown={(event) => {
-                    if (event.key !== "ArrowLeft" || event.altKey || event.ctrlKey || event.metaKey)
-                      return;
-                    event.preventDefault();
-                    event.stopPropagation();
-                    searchInputRef.current?.focus();
-                  }}
-                >
-                  {props.effortColumn}
-                </div>
-              </div>
+        {docked ? (
+          <div className="flex max-h-(--available-height) w-112 max-w-(--available-width) flex-col">
+            {/* One fixed height, so switching tabs never resizes the popup. Short windows shrink
+                it and keep the footer. */}
+            <div className="flex h-80 min-h-0 max-sm:h-72">{picker}</div>
+            <div
+              className="contents"
+              onKeyDown={(event) => {
+                if (
+                  event.key !== "ArrowLeft" ||
+                  event.repeat ||
+                  event.shiftKey ||
+                  event.altKey ||
+                  event.ctrlKey ||
+                  event.metaKey
+                )
+                  return;
+                // Menus portal out of the footer; their own keys stay theirs.
+                if (!event.currentTarget.contains(event.target as Node)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                searchInputRef.current?.focus();
+              }}
+            >
               {props.footer}
             </div>
-          </DockedPickerContext>
+          </div>
         ) : (
           picker
         )}

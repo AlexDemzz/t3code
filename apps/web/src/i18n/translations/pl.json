@@ -1,4 +1,6 @@
 {
+  "78e65f4644c80ab8": "Mniej modeli",
+  "a5b5a5a886f92edc": ["Więcej modeli (", ["count"], ")"],
   "58340a699c9ec941": "Czat boczny",
   "80b5e637e4e2b99b": "Komentarze muszą być przypisane do wiersza w diffie.",
   "ee478f4526b4ca8f": "Wątek",
@@ -10579,13 +10581,7 @@
   "25c5ce0cd564a6eb": [["option"], ": Włączone"],
   "e124560813bfaf77": [["option"], ": Wyłączone"],
   "32cf7644d9c2ba41": "Domyślne",
-  "ec8f64656b3d83a8": "Włączone",
-  "5247616dc4bf5c38": "Wyłączone",
-  "d8f19562174b57a4": "Opcje",
-  "3fbd7249c987df12": "Wysiłek",
   "0ed645b93e33d0b7": "Szybki",
-  "12cf096dc7f93d43": "Standardowy",
-  "1ed68d1bf9db2d7a": "Brak poziomów wysiłku",
   "c4a614427d045f96": "Anuluj",
   "b4707ca271ed6492": "Odrzuć",
   "bf587ec07350b1ba": "Zawsze zezwalaj w tej sesji",
@@ -11126,8 +11122,6 @@
     " jest niedostępne w tym wątku. Aby zmienić dostawcę, rozpocznij nowy wątek."
   ],
   "23272f8283b03525": "Szukaj modeli...",
-  "7c8d8879807f87f4": "Pokaż mniej",
-  "31339673e5f0d894": "Pokaż więcej",
   "15d6b137becbec62": "Niedostępne",
   "0b22b1c734847fe6": [
     [

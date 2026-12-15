@@ -1,4 +1,6 @@
 {
+  "78e65f4644c80ab8": "Menos modelos",
+  "a5b5a5a886f92edc": ["Más modelos (", ["count"], ")"],
   "58340a699c9ec941": "Chat lateral",
   "80b5e637e4e2b99b": "Los comentarios deben estar vinculados a una línea dentro del diff.",
   "ee478f4526b4ca8f": "Hilo",
@@ -9614,13 +9616,7 @@
   "25c5ce0cd564a6eb": [["option"], " activado"],
   "e124560813bfaf77": [["option"], " desactivado"],
   "32cf7644d9c2ba41": "Predeterminado",
-  "ec8f64656b3d83a8": "Activado",
-  "5247616dc4bf5c38": "Desactivado",
-  "d8f19562174b57a4": "Opciones",
-  "3fbd7249c987df12": "Esfuerzo",
   "0ed645b93e33d0b7": "Rápido",
-  "12cf096dc7f93d43": "Estándar",
-  "1ed68d1bf9db2d7a": "Sin niveles de esfuerzo",
   "c4a614427d045f96": "Cancelar",
   "b4707ca271ed6492": "Rechazar",
   "bf587ec07350b1ba": "Permitir siempre en esta sesión",
@@ -10141,8 +10137,6 @@
     " no está disponible en este hilo. Inicia un hilo nuevo para cambiar de proveedor."
   ],
   "23272f8283b03525": "Buscar modelos...",
-  "7c8d8879807f87f4": "Mostrar menos",
-  "31339673e5f0d894": "Mostrar más",
   "15d6b137becbec62": "No disponible",
   "0b22b1c734847fe6": [
     [
