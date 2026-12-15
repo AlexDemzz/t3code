@@ -17,7 +17,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { SidebarRailUtilityMenu } from "./SidebarChrome";
 
 const RAIL_TILE_CLASS_NAME =
-  "relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-sidebar-muted-foreground outline-none transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
+  "relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-sidebar-muted-foreground outline-none transition-[background-color,color,transform] duration-150 ease-out-strong hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
 
 const RAIL_DOT_LABEL = {
   attention: msg({ context: "project rail status, read after the project name" })`, needs you`,
@@ -32,7 +32,7 @@ function RailSelectionBar(props: { selected: boolean }) {
     <span
       aria-hidden
       className={cn(
-        "pointer-events-none absolute -start-2 top-1/2 h-6 w-1 -translate-y-1/2 rounded-e-full bg-sidebar-foreground transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+        "pointer-events-none absolute -start-2 top-1/2 h-6 w-1 -translate-y-1/2 rounded-e-full bg-sidebar-foreground transition-transform duration-200 ease-out-strong motion-reduce:transition-none",
         props.selected ? "scale-y-100" : "scale-y-0",
       )}
     />

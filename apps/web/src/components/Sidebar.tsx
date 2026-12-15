@@ -3529,7 +3529,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           <SidebarGroup className="z-[1]">
             <div className="flex h-8 min-w-0 items-baseline gap-2 px-2 pt-1">
               <h2
-                className="min-w-0 truncate text-[15px] font-semibold tracking-tight text-sidebar-foreground"
+                className="min-w-0 truncate text-sm font-semibold tracking-tight text-sidebar-foreground"
                 dir={textDirection(scopeHeading)}
               >
                 {scopeHeading}

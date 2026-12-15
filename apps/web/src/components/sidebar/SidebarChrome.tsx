@@ -1,6 +1,6 @@
 import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { T, useGT } from "gt-react";
+import { useGT } from "gt-react";
 import { memo } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 
@@ -203,9 +203,6 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   );
 }
 
-const RAIL_BUTTON_CLASS_NAME =
-  "size-9 transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
-
 function SidebarUtilityItem({
   icon,
   label,
@@ -220,12 +217,7 @@ function SidebarUtilityItem({
       <SharedTooltipTrigger
         side="right"
         render={
-          <SidebarMenuButton
-            aria-label={label}
-            className={RAIL_BUTTON_CLASS_NAME}
-            onClick={onClick}
-            size="icon"
-          >
+          <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
             {icon}
           </SidebarMenuButton>
         }
@@ -281,7 +273,7 @@ export const SidebarRailUtilityMenu = memo(function SidebarRailUtilityMenu() {
   };
 
   return (
-    <SidebarMenu className="items-center gap-0.5">
+    <SidebarMenu className="items-center">
       {isOnUtilityPage ? (
         <SidebarUtilityItem icon={<ArrowLeftIcon />} label={gt`Back`} onClick={handleBackClick} />
       ) : (

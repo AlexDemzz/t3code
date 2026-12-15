@@ -373,8 +373,17 @@ describe("sidebar render isolation", () => {
           .map(([target]) => target.cwd)
           .filter((cwd) => cwd !== projects[0]!.workspaceRoot),
       );
-    await vi.waitFor(() => expect(requestedMenuProjectCwds().size).toBeGreaterThan(0));
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // The rail's visible favicons load after a short settle; wait until no more arrive.
+    let railCalls = -1;
+    await vi.waitFor(
+      () => {
+        const calls = vi.mocked(projectFaviconUrlAtom).mock.calls.length;
+        const settled = calls === railCalls && requestedMenuProjectCwds().size > 0;
+        railCalls = calls;
+        expect(settled).toBe(true);
+      },
+      { interval: 100 },
+    );
     expect(requestedMenuProjectCwds().size, "rail looked up offscreen favicons").toBeLessThan(30);
     menuCallsFrom = vi.mocked(projectFaviconUrlAtom).mock.calls.length;
 
