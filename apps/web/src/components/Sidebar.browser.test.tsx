@@ -18,14 +18,10 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell
 import {
   DEFAULT_CLIENT_SETTINGS,
   EnvironmentId,
-  IssueTrackerKind,
   ProjectId,
-  ProviderInstanceId,
-  RunId,
   ThreadId,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
-import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
 import { isMacPlatform } from "@t3tools/shared/keybindings";
 import { AsyncResult } from "effect/reactivity";
 import { describe, expect, it, vi } from "vite-plus/test";

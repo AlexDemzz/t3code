@@ -92,7 +92,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
             contextMenuSourceOf(event),
           );
         }}
-        className="flex h-7 w-full cursor-pointer items-center gap-2.5 rounded-sm border-b border-sidebar-border bg-sidebar-row-hover/50 px-2.5 text-left outline-none transition-[background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-sidebar-row-hover motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-thread-move-over:bg-sidebar-row-hover data-thread-move-over:ring-1 data-thread-move-over:ring-inset data-thread-move-over:ring-primary/70"
+        className="flex h-7 w-full cursor-pointer items-center gap-2.5 rounded-sm border-b border-sidebar-border bg-sidebar-row-hover/50 px-2.5 text-left outline-none transition-[background-color] duration-150 ease-out-strong hover:bg-sidebar-row-hover motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-thread-move-over:bg-sidebar-row-hover data-thread-move-over:ring-1 data-thread-move-over:ring-inset data-thread-move-over:ring-primary/70"
       >
         <span className="flex w-4 shrink-0 justify-center">
           <ProjectFavicon
@@ -129,7 +129,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         <ChevronDownIcon
           aria-hidden
           className={cn(
-            "size-3 shrink-0 text-sidebar-muted-foreground transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+            "size-3 shrink-0 text-sidebar-muted-foreground transition-transform duration-200 ease-out-strong motion-reduce:transition-none",
             collapsed && "-rotate-90",
           )}
         />
