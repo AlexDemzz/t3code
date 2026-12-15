@@ -1,5 +1,5 @@
 {
   "title": "Ledger sidebar",
-  "description": "The thread sidebar as a dense ledger: threads grouped under pinned project bands that count them, one 28px line each with a status glyph column, the title and a right-aligned time column under column heads. Only the open thread adds its machine and provider line. Monochrome, so any theme colors it.",
+  "description": "The sidebar as a dense ledger: threads grouped under pinned project bands with counts, one line each with a status glyph, the title and a right-aligned time. Only the open thread shows its machine. Monochrome, so any theme colors it.",
   "slug": "ledger-sidebar"
 }
