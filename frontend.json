@@ -1,5 +1,5 @@
 {
   "title": "Project rail sidebar",
-  "description": "The thread sidebar split in two: a narrow rail of large project monograms on the left filters the thread column beside it, whose rows keep only the title and the time or status. The settings, pull request, issue and usage icons move to the foot of the rail. Monochrome, so any theme colors it.",
+  "description": "The sidebar split in two: a rail of large project monograms filters the thread column beside it, whose rows keep only the title and the time or status. The footer icons move to the foot of the rail. Monochrome, so any theme colors it.",
   "slug": "project-rail-sidebar"
 }
