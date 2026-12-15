@@ -125,6 +125,8 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
    * stays open until Escape or an outside press, and picking a model moves focus to its effort.
    */
   footer?: ReactNode;
+  /** Sits beside the search when docked, such as the model's effort levels. */
+  searchAccessory?: ReactNode;
 }) {
   const composerFloatingLayerProps = useComposerMenuProps();
   const [uncontrolledIsMenuOpen, setUncontrolledIsMenuOpen] = useState(false);
@@ -194,16 +196,22 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
    * to the footer's first enabled control. False when nothing took focus.
    */
   const focusEffort = (rows: "levels" | "any") => {
-    const column = popupRef.current?.querySelector("[data-model-picker-effort]");
+    // Effort sits beside the search and the other options in the footer; both carry the attribute.
+    const popup = popupRef.current;
     const level =
-      column?.querySelector<HTMLElement>(
-        '[data-effort-level][aria-checked="true"]:not(:disabled)',
-      ) ?? column?.querySelector<HTMLElement>("[data-effort-level]:not(:disabled)");
+      popup?.querySelector<HTMLElement>(
+        '[data-model-picker-effort] [data-effort-level][aria-checked="true"]:not(:disabled)',
+      ) ??
+      popup?.querySelector<HTMLElement>(
+        "[data-model-picker-effort] [data-effort-level]:not(:disabled)",
+      );
     // No aria-checked here: an On switch is checked but is not where focus belongs.
     const row =
       level ??
       (rows === "any"
-        ? column?.querySelector<HTMLElement>("[data-effort-row]:not(:disabled)")
+        ? popup?.querySelector<HTMLElement>(
+            "[data-model-picker-effort] [data-effort-row]:not(:disabled)",
+          )
         : null);
     row?.focus({ preventScroll: true });
     row?.scrollIntoView({ block: "nearest" });
@@ -338,6 +346,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
         ? {
             docked,
             onFocusEffort: () => void focusEffort("any"),
+            ...(props.searchAccessory ? { searchAccessory: props.searchAccessory } : {}),
             // Inside the fixed height, so switching to or from a ChatGPT plan never resizes it.
             ...(props.selectedModels === undefined
               ? { listFooter: <ChatGptSharingControl provider={activeEntry?.snapshot ?? null} /> }
@@ -487,10 +496,10 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
         touchBackdrop
       >
         {docked ? (
-          <div className="flex max-h-(--available-height) w-112 max-w-(--available-width) flex-col">
+          <div className="flex max-h-(--available-height) w-128 max-w-(--available-width) flex-col">
             {/* One fixed height, so switching tabs never resizes the popup. Short windows shrink
                 it and keep the footer. */}
-            <div className="flex h-80 min-h-0 max-sm:h-72">{picker}</div>
+            <div className="flex h-88 min-h-0 max-sm:h-76">{picker}</div>
             <div
               className="contents"
               onKeyDown={(event) => {

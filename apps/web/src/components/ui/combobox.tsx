@@ -111,18 +111,20 @@ function ComboboxInput({
 
 function ComboboxSearchInput({
   flush = false,
+  divider = true,
   ...props
 }: React.ComponentProps<typeof ComboboxInput> & {
   /** Runs the divider under the field edge to edge, for a search that heads a whole popup. */
   flush?: boolean;
+  /** False when a flush search shares a row whose container draws the divider. */
+  divider?: boolean;
 }) {
   return (
     <label
       className={cn(
         "block min-w-0 shrink-0 cursor-text px-3",
-        flush
-          ? "border-b border-border/70 py-1.5 transition-colors focus-within:border-ring"
-          : "pt-2.5",
+        flush ? "py-1.5" : "pt-2.5",
+        flush && divider && "border-b border-border/70 transition-colors focus-within:border-ring",
       )}
     >
       <div

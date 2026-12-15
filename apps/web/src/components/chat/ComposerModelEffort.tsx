@@ -38,7 +38,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 type SelectDescriptor = Extract<ProviderOptionDescriptor, { type: "select" }>;
 type BooleanDescriptor = Extract<ProviderOptionDescriptor, { type: "boolean" }>;
 
-/** Service tiers, Claude's Fast mode, and Ultracode trail the footer, after the effort slider. */
+/** Service tiers, Claude's Fast mode, and Ultracode trail the footer, after the other options. */
 function splitSpeed(
   selects: ReadonlyArray<SelectDescriptor>,
   toggles: ReadonlyArray<BooleanDescriptor>,
@@ -61,7 +61,7 @@ type ColumnControl =
   | { kind: "select"; descriptor: SelectDescriptor }
   | { kind: "boolean"; descriptor: BooleanDescriptor };
 
-/** The model's reasoning control drives the slider; other options, such as a session mode, follow it. */
+/** The model's reasoning control sits beside the search; other options, such as a session mode, stay in the footer. */
 function columnControls(
   selects: ReadonlyArray<SelectDescriptor>,
   toggles: ReadonlyArray<BooleanDescriptor>,
@@ -311,34 +311,34 @@ function FooterOptionMenu(props: { descriptor: SelectDescriptor; traits: TraitsS
 }
 
 /**
- * Reasoning levels as stops on one track: click, drag or use the arrow keys. Steps snap without
- * motion, since this control changes many times a day.
+ * Reasoning levels as one row of segments beside the search: click, or move with the arrow keys.
+ * Segments snap without motion, since this control changes many times a day.
  */
-function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelection }) {
+function EffortSegments(props: { descriptor: SelectDescriptor; traits: TraitsSelection }) {
   const gt = useGT();
   const { descriptor, traits } = props;
-  const stopsRef = useRef<HTMLDivElement>(null);
+  const segmentRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const choices = selectableProviderOptionChoices(descriptor);
   const value = traits.selectValue(descriptor);
   const found = choices.findIndex((choice) => choice.id === value);
   const last = choices.length - 1;
-  // An "Ultrathink:" prompt prefix selects a level above the listed ones.
+  // An "Ultrathink:" prompt prefix selects a level above the listed ones; it trails as its own segment.
   const offList = found < 0;
   const index = offList ? last + 1 : found;
-  const current = choices[found];
-  const currentLabel =
-    current?.label ??
+  const offListLabel =
     descriptor.options.find((option) => option.id === value)?.label ??
     traits.currentLabel(descriptor) ??
     value;
-  const ratio = last > 0 ? Math.min(index, last) / last : 0;
   const pick = (next: number) => {
     // Above the listed levels, only a step down or an explicit level leaves Ultrathink.
     if (offList && next >= index) return;
-    const choice = choices[Math.min(last, Math.max(0, next))];
-    if (choice && choice.id !== value) traits.changeSelect(descriptor, choice.id);
+    const target = Math.min(last, Math.max(0, next));
+    const choice = choices[target];
+    if (!choice) return;
+    if (choice.id !== value) traits.changeSelect(descriptor, choice.id);
+    segmentRefs.current[target]?.focus();
   };
-  // A typed letter jumps to the next level that starts with it, as the levels list did.
+  // A typed letter jumps to the next level that starts with it.
   const nextIndexByLetter = (letter: string) => {
     const order = [...choices.keys()].map((offset) => (index + 1 + offset) % choices.length);
     return (
@@ -346,119 +346,84 @@ function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelec
       null
     );
   };
-  const indexAt = (clientX: number) => {
-    const rect = stopsRef.current?.getBoundingClientRect();
-    if (!rect || rect.width === 0) return index;
-    return Math.min(last, Math.max(0, Math.round(((clientX - rect.left) / rect.width) * last)));
-  };
   if (choices.length === 0) return null;
-  const detail = [
-    currentLabel,
-    current?.isDefault ? gt({ context: "marks the default option" })`Default` : null,
-    current?.description,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const segmentClassName =
+    "relative flex h-full min-w-0 cursor-pointer items-center rounded-sm px-2 text-xs text-muted-foreground outline-none transition-[color,scale] duration-150 ease-out-strong hover:text-foreground active:scale-[0.97] aria-checked:bg-input aria-checked:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring forced-colors:aria-checked:outline-2 motion-reduce:transition-none motion-reduce:active:scale-100";
   return (
-    <div className="flex grow basis-40 items-center gap-3">
-      {/* Every label shares one cell, so the track keeps its width as the level changes. */}
-      <span aria-hidden="true" className="grid min-w-0 max-w-28 shrink-0 text-sm">
-        {choices.map((choice) => (
-          <span
+    <div
+      role="radiogroup"
+      aria-label={descriptor.label}
+      className="flex h-7 shrink-0 items-stretch gap-px rounded-(--control-radius) border border-input p-0.5"
+      onKeyDown={(event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const step =
+          event.key === "ArrowRight"
+            ? index + 1
+            : event.key === "ArrowLeft"
+              ? // The first level hands ArrowLeft back to the search field.
+                index === 0
+                ? null
+                : index - 1
+              : event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? offList
+                    ? index
+                    : last
+                  : event.key.length === 1 && event.key.trim() !== ""
+                    ? nextIndexByLetter(event.key)
+                    : null;
+        if (step === null) return;
+        event.preventDefault();
+        event.stopPropagation();
+        pick(step);
+      }}
+    >
+      {choices.map((choice, stop) => {
+        const checked = stop === index;
+        const detail = [
+          choice.label,
+          choice.isDefault ? gt({ context: "marks the default option" })`Default` : null,
+          choice.description,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        return (
+          <SharedTooltipTrigger
             key={choice.id}
-            className={cn("col-start-1 row-start-1 truncate", choice !== current && "invisible")}
-          >
-            {choice.label}
-          </span>
-        ))}
-        {offList ? <span className="col-start-1 row-start-1 truncate">{currentLabel}</span> : null}
-      </span>
-      <SharedTooltipTrigger
-        render={
-          <div
-            role="slider"
-            tabIndex={0}
-            aria-label={descriptor.label}
-            aria-valuemin={0}
-            aria-valuemax={offList ? index : last}
-            aria-valuenow={index}
-            aria-valuetext={detail}
-            data-effort-level={currentLabel}
-            data-effort-row
-            className="group/effort relative h-6 min-w-20 flex-1 cursor-pointer touch-none outline-none pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:top-1/2 pointer-coarse:after:min-h-11 pointer-coarse:after:-translate-y-1/2"
-            onPointerDown={(event) => {
-              if (event.button !== 0) return;
-              event.currentTarget.setPointerCapture(event.pointerId);
-              pick(indexAt(event.clientX));
-            }}
-            onPointerMove={(event) => {
-              if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                pick(indexAt(event.clientX));
-              }
-            }}
-            onKeyDown={(event) => {
-              const step =
-                event.key === "ArrowRight" || event.key === "ArrowUp"
-                  ? index + 1
-                  : event.key === "ArrowLeft" || event.key === "ArrowDown"
-                    ? index - 1
-                    : event.key === "Home"
-                      ? 0
-                      : event.key === "End"
-                        ? offList
-                          ? index
-                          : last
-                        : event.key.length === 1 && event.key.trim() !== ""
-                          ? nextIndexByLetter(event.key)
-                          : null;
-              if (step === null || event.altKey || event.ctrlKey || event.metaKey) return;
-              event.preventDefault();
-              event.stopPropagation();
-              pick(step);
-            }}
-          />
-        }
-        label={detail}
-        side="top"
-        className="max-w-56"
-      >
-        <div
-          className={cn(
-            "absolute inset-x-0 top-1/2 h-4 -translate-y-1/2 rounded-full bg-input forced-colors:border",
-            // The thumb carries focus; without one, the track shows it.
-            offList &&
-              "group-focus-visible/effort:ring-2 group-focus-visible/effort:ring-ring group-focus-visible/effort:ring-inset forced-colors:group-focus-visible/effort:outline-2 forced-colors:group-focus-visible/effort:outline-dashed forced-colors:group-focus-visible/effort:-outline-offset-2",
-          )}
-        >
-          <div
-            className={cn(
-              "absolute inset-y-0 left-0 rounded-full bg-foreground/40",
-              offList && "invisible",
-            )}
-            style={{ width: `calc(var(--spacing) * 6 + (100% - var(--spacing) * 6) * ${ratio})` }}
-          />
-          <div ref={stopsRef} className="absolute inset-y-0 inset-x-3">
-            {choices.map((choice, stop) => (
-              <span
-                key={choice.id}
-                className={cn(
-                  "absolute top-1/2 -translate-1/2 rounded-full",
-                  choice.isDefault ? "size-1.5" : "size-1",
-                  stop <= index && !offList ? "bg-background" : "bg-muted-foreground/60",
-                )}
-                style={{ left: `${last > 0 ? (stop / last) * 100 : 0}%` }}
+            render={
+              <button
+                ref={(element) => {
+                  segmentRefs.current[stop] = element;
+                }}
+                type="button"
+                role="radio"
+                aria-checked={checked}
+                tabIndex={checked || (offList && stop === last) ? 0 : -1}
+                data-effort-level={choice.label}
+                data-effort-row
+                className={segmentClassName}
+                onClick={() => pick(stop)}
               />
-            ))}
-          </div>
-        </div>
+            }
+            label={detail}
+            side="bottom"
+            className="max-w-56"
+          >
+            <span className="max-w-20 truncate">{choice.label}</span>
+          </SharedTooltipTrigger>
+        );
+      })}
+      {offList ? (
         <span
-          className={cn(
-            "absolute top-0 size-6 rounded-full border-2 border-foreground/60 bg-popover shadow-sm group-focus-visible/effort:ring-2 group-focus-visible/effort:ring-ring group-focus-visible/effort:ring-inset forced-colors:group-focus-visible/effort:outline-2 forced-colors:group-focus-visible/effort:outline-dashed forced-colors:group-focus-visible/effort:-outline-offset-2",
-            offList && "invisible",
-          )}
-          style={{ left: `calc((100% - var(--spacing) * 6) * ${ratio})` }}
-        />
-      </SharedTooltipTrigger>
+          role="radio"
+          aria-checked="true"
+          aria-disabled="true"
+          className={cn(segmentClassName, "cursor-default bg-input text-foreground")}
+        >
+          <span className="max-w-24 truncate">{offListLabel}</span>
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -484,24 +449,9 @@ function FooterControls(props: { traits: TraitsSelectionInput }) {
     traits.selectDescriptors,
     traits.booleanDescriptors,
   );
-  const { effort, others } = columnControls(traits.selectDescriptors, traits.booleanDescriptors);
-  // Ultrathink in the prompt sets the level, so the slider gives way to the note that says so.
-  const locked =
-    effort?.descriptor.id === traits.primarySelectDescriptor?.id && traits.ultrathinkInBodyText;
+  const { others } = columnControls(traits.selectDescriptors, traits.booleanDescriptors);
   return (
     <>
-      {effort?.kind === "select" ? (
-        locked ? (
-          <span className="min-w-40 flex-1 text-muted-foreground text-xs">
-            {messages(ULTRATHINK_IN_BODY_NOTE)}
-          </span>
-        ) : (
-          <EffortSlider descriptor={effort.descriptor} traits={traits} />
-        )
-      ) : null}
-      {effort?.kind === "boolean" ? (
-        <FooterToggle descriptor={effort.descriptor} traits={traits} effortLevel />
-      ) : null}
       {others.map((control) =>
         control.kind === "boolean" ? (
           <FooterToggle
@@ -533,6 +483,49 @@ function FooterControls(props: { traits: TraitsSelectionInput }) {
         />
       ) : null}
     </>
+  );
+}
+
+function PickerEffortControl(props: { traits: TraitsSelectionInput }) {
+  const messages = useMessages();
+  const traits = useTraitsSelection(props.traits);
+  if (traits.modelIsUnavailable) return null;
+  const { effort } = columnControls(traits.selectDescriptors, traits.booleanDescriptors);
+  if (!effort) return null;
+  if (effort.kind === "boolean") {
+    return <FooterToggle descriptor={effort.descriptor} traits={traits} effortLevel />;
+  }
+  // Ultrathink in the prompt sets the level, so the segments give way to a chip that says so.
+  const locked =
+    effort.descriptor.id === traits.primarySelectDescriptor?.id && traits.ultrathinkInBodyText;
+  if (locked) {
+    return (
+      <SharedTooltipTrigger
+        render={
+          <span
+            tabIndex={0}
+            data-effort-row
+            className="flex h-7 items-center rounded-(--control-radius) border border-input px-2 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          />
+        }
+        label={messages(ULTRATHINK_IN_BODY_NOTE)}
+        side="bottom"
+        className="max-w-56"
+      >
+        {traits.currentLabel(effort.descriptor) ?? effort.descriptor.label}
+      </SharedTooltipTrigger>
+    );
+  }
+  return <EffortSegments descriptor={effort.descriptor} traits={traits} />;
+}
+
+/** The model's reasoning levels, set beside the picker's search. */
+export function ComposerPickerEffort(props: { traits: TraitsSelectionInput | null }) {
+  if (!props.traits) return null;
+  return (
+    <div data-model-picker-effort className="flex shrink-0 items-center">
+      <PickerEffortControl traits={props.traits} />
+    </div>
   );
 }
 
@@ -610,7 +603,7 @@ function PermissionsMenu(props: {
   );
 }
 
-/** The model picker's footer: effort on a slider, then speed, workflow and permissions. */
+/** The model picker's footer: options such as a session mode, then speed, workflow and permissions. */
 export function ComposerPickerFooter(props: {
   traits: TraitsSelectionInput | null;
   runtimeMode: RuntimeMode;

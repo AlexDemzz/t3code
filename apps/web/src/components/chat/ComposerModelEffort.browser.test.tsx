@@ -12,7 +12,11 @@ import { page, userEvent } from "vite-plus/test/browser";
 import "~/index.css";
 
 import { render } from "../../../test/render";
-import { ComposerPickerFooter, describeComposerEffort } from "./ComposerModelEffort";
+import {
+  ComposerPickerEffort,
+  ComposerPickerFooter,
+  describeComposerEffort,
+} from "./ComposerModelEffort";
 import type { TraitsSelectionInput } from "./TraitsPicker";
 
 // Shaped like Devin over ACP: its session mode comes first, and its reasoning id is its own.
@@ -81,6 +85,7 @@ function Footer() {
   const traits = traitsInput(options, (next) => setOptions(next ?? []));
   return (
     <>
+      <ComposerPickerEffort traits={traits} />
       <ComposerPickerFooter
         traits={traits}
         runtimeMode="full-access"
@@ -97,23 +102,25 @@ function Footer() {
   );
 }
 
-it("slides an agent's reasoning levels and keeps its other options beside the slider", async () => {
+it("segments an agent's reasoning levels and keeps its other options in the footer", async () => {
   await using screen = await render(<Footer />, { router: false }); // no routes involved
   const label = screen.getByRole("status", { name: "Effort label" });
   const bars = screen.getByRole("status", { name: "Effort bars" });
   expect(bars.element().querySelector("[data-composer-effort-glyph]")).not.toBeNull();
-  const slider = screen.getByRole("slider", { name: "Thinking" });
-  await expect.element(slider).toHaveAttribute("aria-valuetext", "Medium");
+  const levels = screen.getByRole("radiogroup", { name: "Thinking" });
+  const level = (name: string) => levels.getByRole("radio", { name });
+  await expect.element(level("Medium")).toHaveAttribute("aria-checked", "true");
   await expect.element(label).toHaveTextContent("Medium");
 
-  await userEvent.click(slider);
+  await userEvent.click(level("Medium"));
   await userEvent.keyboard("{End}");
-  await expect.element(slider).toHaveAttribute("aria-valuetext", "High");
+  await expect.element(level("High")).toHaveAttribute("aria-checked", "true");
+  await expect.element(level("High")).toHaveFocus();
   await expect.element(label).toHaveTextContent("High");
   await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
-  await expect.element(slider).toHaveAttribute("aria-valuetext", "Low");
+  await expect.element(level("Low")).toHaveAttribute("aria-checked", "true");
   await userEvent.keyboard("m");
-  await expect.element(slider).toHaveAttribute("aria-valuetext", "Medium");
+  await expect.element(level("Medium")).toHaveAttribute("aria-checked", "true");
 
   await userEvent.click(screen.getByRole("button", { name: "Auto-approve tools" }));
   await expect
@@ -159,7 +166,7 @@ it("keeps an Ultrathink prompt prefix above the levels until a step down", async
     },
   ];
   await using screen = await render(
-    <ComposerPickerFooter
+    <ComposerPickerEffort
       traits={{
         provider: ProviderDriverKind.make("claudeAgent"),
         instanceId: ProviderInstanceId.make("claudeAgent"),
@@ -169,17 +176,16 @@ it("keeps an Ultrathink prompt prefix above the levels until a step down", async
         promptUltrathink: "prefix",
         onModelOptionsChange: (next) => picked.push(next),
       }}
-      runtimeMode="full-access"
-      runtimeModeOptions={[]}
-      onRuntimeModeChange={() => {}}
     />,
     { router: false }, // no routes involved
   );
-  const slider = screen.getByRole("slider", { name: "Reasoning" });
-  await expect.element(slider).toHaveAttribute("aria-valuetext", "Ultrathink");
+  const levels = screen.getByRole("radiogroup", { name: "Reasoning" });
+  await expect
+    .element(levels.getByRole("radio", { name: "Ultrathink" }))
+    .toHaveAttribute("aria-checked", "true");
 
   await userEvent.tab();
-  await expect.element(slider).toHaveFocus();
+  await expect.element(levels.getByRole("radio", { name: "High" })).toHaveFocus();
   await userEvent.keyboard("{ArrowRight}{End}");
   expect(picked).toHaveLength(0);
   await userEvent.keyboard("{ArrowLeft}");

@@ -1,4 +1,5 @@
 {
-  "title": "Orca model picker",
-  "description": "The composer's model picker laid out like Orca's: full-width search, a provider rail, plain model rows and a footer with a stepped effort slider, Ultracode and Fast. Favorites, shortcuts and permissions stay."
+  "title": "Grouped model picker",
+  "description": "The composer's model picker as one list grouped by provider, favorites first, each group under a small-caps header with its logo and a hairline rule. Effort becomes a compact segmented control beside the search; service tier and access stay in the footer. Monochrome, so any theme colors it.",
+  "slug": "grouped-model-picker"
 }
