@@ -1061,7 +1061,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
         ref={pickerContentRef}
         className={cn(
           "relative flex overflow-hidden",
-          props.docked ? "min-w-0 flex-1 flex-col" : "w-screen max-w-90 max-h-86.5 flex-col",
+          props.docked ? "min-w-0 flex-1 flex-col" : "w-screen max-w-90 max-h-96.5 flex-col",
         )}
         // Docked, the popup sets the height; a minimum here would overflow short windows.
         style={
@@ -1070,7 +1070,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
             : isSearching
               ? { height: searchHeight }
               : {
-                  minHeight: `min(calc(var(--spacing) * ${tallestTabUnits + LIST_CHROME_UNITS} + 1px), calc(var(--spacing) * 86.5))`,
+                  minHeight: `min(calc(var(--spacing) * ${tallestTabUnits + LIST_CHROME_UNITS} + 1px), calc(var(--spacing) * 96.5))`,
                 }
         }
         data-model-picker-content="true"
