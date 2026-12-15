@@ -1,5 +1,0 @@
-{
-  "title": "Project rail sidebar",
-  "description": "The sidebar split in two: a rail of large project monograms filters the thread column beside it, whose rows keep only the title and the time or status. The footer icons move to the foot of the rail. Monochrome, so any theme colors it.",
-  "slug": "project-rail-sidebar"
-}
