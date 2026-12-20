@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { orderBySidebarBoardBucket, type SidebarBoardBucket } from "./sidebarBoard";
+import {
+  orderBySidebarBoardBucket,
+  sidebarBoardBucket,
+  type SidebarBoardBucket,
+} from "./sidebarBoard";
 
 interface Row {
   readonly name: string;
@@ -39,5 +43,23 @@ describe("orderBySidebarBoardBucket", () => {
         { name: "g2", bucket: "working", group: "g" },
       ]),
     ).toEqual(["g1:working", "g2:working", "b:working", "a:done"]);
+  });
+});
+
+describe("sidebarBoardBucket", () => {
+  it("puts a thread waiting on an action only the user can take under Needs you", () => {
+    const thread = {
+      hasPendingApprovals: false,
+      hasPendingUserInput: true,
+      pendingSubagentRequest: null,
+      pendingGuestMessageCount: 0,
+      runtime: null,
+      blockedOnThreadWait: false,
+      connectionPhase: "connected",
+      remoteWorking: false,
+      pendingBackgroundTasks: [{ needsUserAction: true }],
+      latestRun: null,
+    } as unknown as Parameters<typeof sidebarBoardBucket>[0];
+    expect(sidebarBoardBucket(thread)).toBe("attention");
   });
 });

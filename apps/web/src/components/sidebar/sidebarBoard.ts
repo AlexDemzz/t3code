@@ -2,14 +2,22 @@ import {
   hasUnseenCompletion,
   resolveThreadListRowStatus,
   type ThreadListRowStatusInput,
+  type ThreadListStatus,
 } from "@t3tools/client-runtime/state/thread-status";
 
 /** The board's sections, top to bottom. */
 export const SIDEBAR_BOARD_BUCKETS = ["attention", "working", "done", "idle"] as const;
 export type SidebarBoardBucket = (typeof SIDEBAR_BOARD_BUCKETS)[number];
 
-const ATTENTION_STATUSES = new Set(["approval", "input", "request", "failed", "limited"]);
-const WORKING_STATUSES = new Set(["preparing", "working", "waiting"]);
+const ATTENTION_STATUSES = new Set<ThreadListStatus>([
+  "approval",
+  "input",
+  "action",
+  "request",
+  "failed",
+  "limited",
+]);
+const WORKING_STATUSES = new Set<ThreadListStatus>(["preparing", "working", "waiting"]);
 
 /** Which section a thread sits in: what it waits on, if anything, decides. */
 export function sidebarBoardBucket(thread: ThreadListRowStatusInput): SidebarBoardBucket {
