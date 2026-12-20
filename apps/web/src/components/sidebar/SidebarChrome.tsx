@@ -13,6 +13,7 @@ import {
   useCanNavigateHistory,
   type HistoryDirection,
 } from "../../navigationHistory";
+import { hasMcpFailuresAtom } from "../../state/presentation";
 import { primaryServerKeybindingsAtom } from "../../state/server";
 import { cn } from "../../lib/utils";
 import { useIssuesSupported, usePullRequestsSupported } from "../../state/environments";
@@ -236,6 +237,7 @@ export const SidebarRailUtilityMenu = memo(function SidebarRailUtilityMenu() {
   const isOnUtilityPage = useLocation({
     select: (location) => isSidebarUtilityPage(location.pathname),
   });
+  const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
   const [hiddenEntries] = useHiddenNavigationEntries();
@@ -279,7 +281,17 @@ export const SidebarRailUtilityMenu = memo(function SidebarRailUtilityMenu() {
       ) : (
         <>
           <SidebarUtilityItem
-            icon={<SettingsIcon />}
+            icon={
+              <>
+                <SettingsIcon />
+                {hasMcpFailures ? (
+                  <span
+                    aria-hidden
+                    className="absolute right-1 top-1 size-2 rounded-full bg-warning ring-2 ring-sidebar"
+                  />
+                ) : null}
+              </>
+            }
             label={gt`Settings`}
             onClick={handleSettingsClick}
           />
@@ -316,15 +328,16 @@ export const SidebarRailUtilityMenu = memo(function SidebarRailUtilityMenu() {
  */
 export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
   return (
-    <SidebarFooter className="not-has-[>:not(:empty)]:hidden">
+    <SidebarFooter className="@container not-has-[>:not(:empty)]:hidden">
       <div className="flex flex-col gap-2 empty:hidden">
-        <SidebarHostPressureWarning />
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
       </div>
-      <SidebarMenu className="flex-row items-center justify-end empty:hidden">
+      {/* Keep room for undo and updates at the minimum sidebar width. */}
+      <SidebarMenu className="flex-row items-center justify-end empty:hidden @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6">
         <SidebarThreadUndoNotice />
         <SidebarUpdatePill />
+        <SidebarHostPressureWarning />
       </SidebarMenu>
     </SidebarFooter>
   );

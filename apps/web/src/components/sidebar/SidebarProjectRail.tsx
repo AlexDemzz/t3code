@@ -119,6 +119,8 @@ const SidebarProjectRailItem = memo(function SidebarProjectRailItem(props: RailI
  */
 export function SidebarProjectRail(props: {
   className?: string | undefined;
+  /** The desktop window drags from the empty room around the utility icons. */
+  isElectron: boolean;
   groups: readonly SidebarProjectSnapshot[];
   scopeKeys: readonly string[];
   threads: readonly EnvironmentThreadShell[];
@@ -225,7 +227,12 @@ export function SidebarProjectRail(props: {
           </SharedTooltipTrigger>
         </li>
       </ul>
-      <div className="flex shrink-0 justify-center border-t border-sidebar-border px-2 py-2">
+      <div
+        className={cn(
+          "flex shrink-0 justify-center border-t border-sidebar-border px-2 py-2",
+          props.isElectron && "drag-region",
+        )}
+      >
         <SidebarRailUtilityMenu />
       </div>
     </nav>
