@@ -3746,7 +3746,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         )}
         fixedHeader={
           <SidebarGroup
-            className="z-[1] -m-(--sidebar-content-inset)"
+            className="z-[1] p-0"
             onBlur={(event) => {
               const next = event.relatedTarget;
               if (
@@ -3797,10 +3797,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           </SidebarGroup>
         }
       >
-        <SidebarGroup
-          className="-mx-(--sidebar-content-inset) -mt-(--sidebar-content-inset) flex-1"
-          role="presentation"
-        >
+        <SidebarGroup className="flex-1 px-0 pt-0" role="presentation">
           {showRecentSearches ? (
             <>
               <ul
