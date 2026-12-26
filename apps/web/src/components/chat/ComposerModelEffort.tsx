@@ -5,7 +5,8 @@ import {
   selectableProviderOptionChoices,
   serviceTierSpeed,
 } from "@t3tools/client-runtime/model-traits";
-import type { ProviderOptionDescriptor, RuntimeMode } from "@t3tools/contracts";
+import type { ProviderOptionDescriptor } from "@t3tools/contracts/model";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { EffortDisplay } from "@t3tools/contracts/settings";
 import { getProviderOptionCurrentLabel } from "@t3tools/shared/model";
 import { mSource, msg, useGT, useMessages } from "gt-react";
@@ -13,6 +14,7 @@ import { ChevronUpIcon, WorkflowIcon } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 
 import type { MessageResolver } from "~/i18n/messages";
+import { surfaceShortcutKey } from "~/lib/surfaceShortcutKey";
 import { cn } from "~/lib/utils";
 import {
   Menu,
@@ -288,9 +290,11 @@ function FooterOptionMenu(props: { descriptor: SelectDescriptor; traits: TraitsS
             <MenuRadioItem key={choice.id} value={choice.id} closeOnClick>
               <span className="flex items-center gap-3">
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate">{choice.label}</span>
+                  <span dir="auto" className="truncate">
+                    {choice.label}
+                  </span>
                   {choice.description ? (
-                    <span className="line-clamp-2 text-muted-foreground text-xs">
+                    <span dir="auto" className="line-clamp-2 text-muted-foreground text-xs">
                       {choice.description}
                     </span>
                   ) : null}
@@ -409,7 +413,8 @@ function EffortSlider(props: { descriptor: SelectDescriptor; traits: TraitsSelec
                           ? index
                           : last
                         : event.key.length === 1 && event.key.trim() !== ""
-                          ? nextIndexByLetter(event.key)
+                          ? (nextIndexByLetter(event.key) ??
+                            nextIndexByLetter(surfaceShortcutKey(event.nativeEvent) ?? event.key))
                           : null;
               if (step === null || event.altKey || event.ctrlKey || event.metaKey) return;
               event.preventDefault();
