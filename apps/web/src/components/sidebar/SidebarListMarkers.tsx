@@ -131,16 +131,16 @@ export function SidebarSectionHeader(props: {
       marker={props.marker}
       data-testid={`sidebar-${props.marker}`}
       className={cn(
-        "relative mx-0 h-8 border-b border-sidebar-border/60 px-3.5 [&>button]:rounded-none [&>button]:px-0 [&>button]:font-mono [&>button]:text-[10px] [&>button]:font-medium [&>button]:uppercase [&>button]:tracking-[0.1em]",
+        "relative mx-0 h-8 border-b border-sidebar-border/60 px-3.5 [&>:is(button,div)]:rounded-none [&>:is(button,div)]:px-0 [&>:is(button,div)]:font-mono [&>:is(button,div)]:text-[10px] [&>:is(button,div)]:font-medium [&>:is(button,div)]:uppercase [&>:is(button,div)]:tracking-[0.1em]",
         props.className,
       )}
     >
       <CollapsibleSectionHeader
-        data-sidebar-row={`shelf:${shelf}`}
-        onClick={props.toggle.onToggle}
-        expanded={props.toggle.expanded}
+        data-sidebar-row={props.count > 0 ? `shelf:${shelf}` : undefined}
+        onClick={props.count > 0 ? props.toggle.onToggle : undefined}
+        expanded={props.count > 0 ? props.toggle.expanded : undefined}
         tone={props.isDropTarget || props.dragging ? "emphasized" : "muted"}
-        data-testid={`sidebar-${shelf}-shelf-toggle`}
+        data-testid={props.count > 0 ? `sidebar-${shelf}-shelf-toggle` : undefined}
         accessory={<span className="font-mono font-normal tabular-nums">{props.count}</span>}
       >
         {props.label}
